@@ -9,7 +9,7 @@ available when these files were prepared. Registration is done by YOU via
 GitHub pull requests (nobody can register it for you — it needs your
 GitHub login; never share your password/token with anyone).
 
-In every JSON file below, replace `YOUR-GITHUB-USERNAME` with your
+In every JSON file below, replace `vunni-brian` with your
 GitHub username first.
 
 ## Phase 1 — register the subdomain (do this now)
