@@ -1,0 +1,11 @@
+{
+  "owner": {
+    "username": "vunni-brian",
+    "email": "ousamahbrianvunni@gmail.com"
+  },
+  "records": {
+    "TXT": [
+      "v=DKIM1; k=rsa; p=REPLACE_ME_WITH_THE_EXACT_VALUE_FROM_THE_BREVO_DASHBOARD"
+    ]
+  }
+}

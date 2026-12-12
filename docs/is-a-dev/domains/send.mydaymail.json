@@ -1,16 +1,17 @@
 {
   "owner": {
-    "username": "vunni-brian"
+    "username": "vunni-brian",
+    "email": "ousamahbrianvunni@gmail.com"
   },
   "records": {
     "MX": [
       {
-        "target": "feedback-smtp.resend.com",
+        "target": "feedback-smtp.brevo.com",
         "priority": 10
       }
     ],
     "TXT": [
-      "v=spf1 include:amazonses.com ~all"
+      "v=spf1 include:spf.brevo.com ~all"
     ]
   }
 }
