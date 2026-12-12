@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wireframe · Money overview</title>
+  <link rel="stylesheet" href="wireframe.css" />
+</head>
+<body>
+  <div class="screen">
+    <div class="screen-head">
+      <a class="back" href="index.html">← All wireframes</a>
+      <h1>Money overview</h1>
+      <p>Month selector, key figures, category chart and month comparison. Currency tabs appear only when more than one currency is used, and there is no conversion.</p>
+    </div>
+
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>●●● ▮</span></div>
+
+      <div class="appbar">
+        <h2>Money</h2>
+        <span class="chip">December ▾</span>
+      </div>
+
+      <div class="content">
+        <div class="row">
+          <span class="chip solid">UGX</span>
+          <span class="chip">USD</span>
+          <span class="grow"></span>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="label">Income</div><div class="num">420k</div></div>
+          <div class="stat"><div class="label">Expenses</div><div class="num">340k</div></div>
+          <div class="stat"><div class="label">Net</div><div class="num">+80k</div></div>
+        </div>
+
+        <section class="section">
+          <p class="section-title">Spending by category</p>
+          <div class="bars">
+            <div class="bar-row"><span class="name">Food</span><div class="bar"><div class="fill" style="width: 80%"></div></div></div>
+            <div class="bar-row"><span class="name">Transport</span><div class="bar"><div class="fill" style="width: 55%"></div></div></div>
+            <div class="bar-row"><span class="name">Rent</span><div class="bar"><div class="fill" style="width: 40%"></div></div></div>
+            <div class="bar-row"><span class="name">Airtime</span><div class="bar"><div class="fill" style="width: 20%"></div></div></div>
+          </div>
+        </section>
+
+        <section class="section">
+          <p class="section-title">Compared with last month</p>
+          <div class="row"><div class="line w60 grow"></div><span class="chip">−12%</span></div>
+          <div class="row"><div class="line w50 grow"></div><span class="chip">+4%</span></div>
+        </section>
+
+        <section class="section">
+          <p class="section-title">Accounts</p>
+          <div class="row"><span class="icon round"></span><div class="line w40 grow"></div><span class="chip">120k</span></div>
+          <div class="row"><span class="icon round"></span><div class="line w50 grow"></div><span class="chip">80k</span></div>
+          <p class="note" style="margin: 8px 0 0">Balances are derived. Each account has a reconcile action.</p>
+        </section>
+      </div>
+
+      <span class="fab">+</span>
+      <nav class="tabbar">
+        <span class="tab"><span class="icon round"></span>Today</span>
+        <span class="tab"><span class="icon"></span>Plan</span>
+        <span class="tab active"><span class="icon"></span>Money</span>
+        <span class="tab"><span class="icon"></span>Journal</span>
+        <span class="tab"><span class="icon"></span>More</span>
+      </nav>
+    </div>
+  </div>
+</body>
+</html>

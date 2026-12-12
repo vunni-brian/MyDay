@@ -1,0 +1,489 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { supabase } from '@/services/supabase';
+import { useAuth } from '@/app/providers/AuthProvider';
+import type { FinancialAccount, Transaction } from '@/types';
+import { formatUGX, formatDate, todayISO } from '@/lib/format';
+import { formatCompact, isTransfer, monthKeyOf, monthLabel, percentChange, shiftMonthKey } from '@/lib/money';
+import { EmptyState, Modal, PageLoader } from '@/components/ui';
+import TransactionForm, { type TransactionFormKind } from '@/features/finance/TransactionForm';
+import {
+  Wallet, Plus, Banknote, Smartphone, Landmark, CircleDollarSign,
+  ArrowDownLeft, ArrowUpRight, Trash2, ChevronLeft, ChevronRight, ArrowLeftRight,
+} from 'lucide-react';
+
+const ACCOUNT_ICONS = {
+  cash: Banknote,
+  mobile_money: Smartphone,
+  bank: Landmark,
+  other: CircleDollarSign,
+} as const;
+
+const ACCOUNT_LABELS: Record<FinancialAccount['type'], string> = {
+  cash: 'Cash',
+  mobile_money: 'Mobile money',
+  bank: 'Bank',
+  other: 'Other',
+};
+
+export default function MoneyPage({
+  fullTxRequest,
+}: {
+  fullTxRequest?: { kind: TransactionFormKind; n: number } | null;
+}) {
+  const { settings } = useAuth();
+  const defaultCurrency = settings?.currency ?? 'UGX';
+
+  const [accounts, setAccounts] = useState<FinancialAccount[] | null>(null);
+  const [transactions, setTransactions] = useState<Transaction[] | null>(null);
+  const [month, setMonth] = useState(() => todayISO().slice(0, 7));
+  const [currencyFilter, setCurrencyFilter] = useState<string | null>(null);
+  const [accountModal, setAccountModal] = useState(false);
+  const [txModalKind, setTxModalKind] = useState<TransactionFormKind | null>(null);
+  const [reconciling, setReconciling] = useState<FinancialAccount | null>(null);
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  useEffect(() => {
+    if (fullTxRequest && fullTxRequest.n > 0) setTxModalKind(fullTxRequest.kind);
+  }, [fullTxRequest]);
+
+  async function load() {
+    const [{ data: acc, error: accErr }, { data: tx, error: txErr }] = await Promise.all([
+      supabase.from('financial_accounts').select('*').eq('archived', false).order('created_at', { ascending: true }),
+      supabase.from('transactions').select('*').order('occurred_on', { ascending: false }).order('created_at', { ascending: false }),
+    ]);
+    setAccounts(accErr ? [] : (acc ?? []) as FinancialAccount[]);
+    setTransactions(txErr ? [] : (tx ?? []) as Transaction[]);
+  }
+
+  const accountById = useMemo(() => new Map((accounts ?? []).map((a) => [a.id, a])), [accounts]);
+  const txCurrency = (t: Transaction) => accountById.get(t.account_id)?.currency ?? t.currency ?? defaultCurrency;
+
+  const currencies = useMemo(() => {
+    const set = new Set<string>();
+    for (const a of accounts ?? []) set.add(a.currency);
+    for (const t of transactions ?? []) set.add(txCurrency(t));
+    return [...set].sort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accounts, transactions]);
+
+  const activeCurrency = currencyFilter && currencies.includes(currencyFilter)
+    ? currencyFilter
+    : currencies.includes(defaultCurrency)
+      ? defaultCurrency
+      : currencies[0] ?? defaultCurrency;
+
+  const balances = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const a of accounts ?? []) {
+      const net = (transactions ?? [])
+        .filter((t) => t.account_id === a.id)
+        .reduce((s, t) => s + (t.kind === 'income' ? Number(t.amount) : -Number(t.amount)), 0);
+      map.set(a.id, Number(a.opening_balance) + net);
+    }
+    return map;
+  }, [accounts, transactions]);
+
+  const inCurrency = (list: Transaction[], cur: string) => list.filter((t) => txCurrency(t) === cur);
+  const realOnly = (list: Transaction[]) => list.filter((t) => !isTransfer(t));
+
+  const monthReal = useMemo(
+    () => realOnly(inCurrency((transactions ?? []).filter((t) => monthKeyOf(t.occurred_on) === month), activeCurrency)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [transactions, month, activeCurrency, accounts],
+  );
+  const prevMonth = shiftMonthKey(month, -1);
+  const prevReal = useMemo(
+    () => realOnly(inCurrency((transactions ?? []).filter((t) => monthKeyOf(t.occurred_on) === prevMonth), activeCurrency)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [transactions, prevMonth, activeCurrency, accounts],
+  );
+
+  const income = monthReal.filter((t) => t.kind === 'income').reduce((s, t) => s + Number(t.amount), 0);
+  const expense = monthReal.filter((t) => t.kind === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+  const prevIncome = prevReal.filter((t) => t.kind === 'income').reduce((s, t) => s + Number(t.amount), 0);
+  const prevExpense = prevReal.filter((t) => t.kind === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+
+  const categoryTotals = useMemo(() => {
+    const sums = new Map<string, number>();
+    for (const t of monthReal.filter((x) => x.kind === 'expense')) {
+      const name = t.category?.trim() || 'Uncategorised';
+      sums.set(name, (sums.get(name) ?? 0) + Number(t.amount));
+    }
+    return [...sums.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+  }, [monthReal]);
+
+  const monthTransactions = useMemo(
+    () => inCurrency((transactions ?? []).filter((t) => monthKeyOf(t.occurred_on) === month), activeCurrency),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [transactions, month, activeCurrency, accounts],
+  );
+
+  async function deleteTransaction(t: Transaction) {
+    // A transfer is a pair of rows: deleting one side deletes its counterpart too.
+    let toDelete = [t];
+    if (isTransfer(t)) {
+      const counterpart = (transactions ?? []).filter(
+        (x) =>
+          x.id !== t.id &&
+          isTransfer(x) &&
+          x.kind !== t.kind &&
+          Number(x.amount) === Number(t.amount) &&
+          x.occurred_on === t.occurred_on,
+      );
+      toDelete = [t, ...counterpart];
+    }
+    const ids = new Set(toDelete.map((x) => x.id));
+    setTransactions((prev) => prev?.filter((x) => !ids.has(x.id)) ?? prev);
+    await supabase.from('transactions').delete().in('id', [...ids]);
+  }
+
+  if (accounts === null || transactions === null) return <PageLoader />;
+
+  const maxCategory = categoryTotals[0]?.[1] ?? 1;
+
+  return (
+    <div className="animate-fade-up mx-auto w-full max-w-3xl">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold tracking-tight text-charcoal-900">Money</h1>
+        <div className="flex items-center gap-1">
+          <button onClick={() => setMonth((m) => shiftMonthKey(m, -1))} className="rounded-lg p-2 text-charcoal-400 hover:bg-white hover:text-charcoal-800" aria-label="Previous month">
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <label className="sr-only" htmlFor="money-month">Month</label>
+          <input
+            id="money-month"
+            type="month"
+            value={month}
+            onChange={(e) => e.target.value && setMonth(e.target.value)}
+            className="input w-auto px-2.5 py-1.5 text-xs font-medium"
+            aria-label={`Show ${monthLabel(month)}`}
+          />
+          <button onClick={() => setMonth((m) => shiftMonthKey(m, 1))} className="rounded-lg p-2 text-charcoal-400 hover:bg-white hover:text-charcoal-800" aria-label="Next month">
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      {currencies.length > 1 && (
+        <div className="mb-4 flex gap-2" role="tablist" aria-label="Currency">
+          {currencies.map((c) => (
+            <button
+              key={c}
+              role="tab"
+              aria-selected={activeCurrency === c}
+              onClick={() => setCurrencyFilter(c)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                activeCurrency === c ? 'bg-charcoal-800 text-white' : 'border border-cream-300 bg-white text-charcoal-600 hover:border-charcoal-300'
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+          <span className="self-center text-[11px] text-charcoal-400">Shown separately — no conversion</span>
+        </div>
+      )}
+
+      {accounts.length === 0 ? (
+        <EmptyState
+          icon={<Wallet className="h-5 w-5" />}
+          title="No accounts yet"
+          hint="Add a cash, mobile money or bank account to start tracking your money."
+        />
+      ) : (
+        <>
+          <div className="mb-5 grid grid-cols-3 gap-2">
+            <div className="card px-4 py-3.5">
+              <p className="text-[10px] font-medium uppercase tracking-wide text-charcoal-400">Income</p>
+              <p className="tabular mt-1 text-xl font-bold text-sage-700">{formatCompact(income)}</p>
+              <p className="tabular mt-0.5 hidden text-[11px] text-charcoal-400 sm:block">{formatUGX(income, activeCurrency)}</p>
+            </div>
+            <div className="card px-4 py-3.5">
+              <p className="text-[10px] font-medium uppercase tracking-wide text-charcoal-400">Expenses</p>
+              <p className="tabular mt-1 text-xl font-bold text-charcoal-900">{formatCompact(expense)}</p>
+              <p className="tabular mt-0.5 hidden text-[11px] text-charcoal-400 sm:block">{formatUGX(expense, activeCurrency)}</p>
+            </div>
+            <div className="card px-4 py-3.5">
+              <p className="text-[10px] font-medium uppercase tracking-wide text-charcoal-400">Net</p>
+              <p className={`tabular mt-1 text-xl font-bold ${income - expense >= 0 ? 'text-sage-700' : 'text-red-500'}`}>
+                {income - expense >= 0 ? '+' : '−'}{formatCompact(Math.abs(income - expense))}
+              </p>
+              <p className="tabular mt-0.5 hidden text-[11px] text-charcoal-400 sm:block">
+                {income - expense >= 0 ? '+' : '−'}{formatUGX(Math.abs(income - expense), activeCurrency)}
+              </p>
+            </div>
+          </div>
+
+          <section className="card mb-5 p-5">
+            <h2 className="mb-4 text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400">Spending by category</h2>
+            {categoryTotals.length === 0 ? (
+              <p className="rounded-xl bg-cream-50 px-4 py-6 text-center text-sm text-charcoal-400">
+                No spending recorded in {monthLabel(month)} yet. Categorise expenses to see this breakdown.
+              </p>
+            ) : (
+              <ul className="space-y-3">
+                {categoryTotals.map(([name, amount]) => (
+                  <li key={name} className="flex items-center gap-3">
+                    <span className="w-24 shrink-0 truncate text-sm text-charcoal-800">{name}</span>
+                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-cream-200">
+                      <div className="h-full rounded-full bg-sage-500/70 transition-all duration-500" style={{ width: `${Math.max(4, (amount / maxCategory) * 100)}%` }} />
+                    </div>
+                    <span className="tabular w-20 shrink-0 text-right text-xs font-medium text-charcoal-600">{formatUGX(amount, activeCurrency)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="card mb-5 p-5">
+            <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400">Compared with last month</h2>
+            <ComparisonRow label="Income" current={income} previous={prevIncome} />
+            <ComparisonRow label="Expenses" current={expense} previous={prevExpense} />
+          </section>
+
+          <section className="card mb-5 p-5">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400">Accounts</h2>
+              <button onClick={() => setAccountModal(true)} className="btn-secondary px-3 py-1.5 text-xs">
+                <Plus className="h-3.5 w-3.5" /> Account
+              </button>
+            </div>
+            <ul className="divide-y divide-cream-200">
+              {accounts.map((a) => {
+                const Icon = ACCOUNT_ICONS[a.type];
+                const balance = balances.get(a.id) ?? Number(a.opening_balance);
+                return (
+                  <li key={a.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sage-50 text-sage-600">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-charcoal-900">{a.name}</p>
+                      <p className="text-xs text-charcoal-400">{ACCOUNT_LABELS[a.type]}</p>
+                    </div>
+                    <span className={`tabular shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${balance < 0 ? 'bg-red-50 text-red-600' : 'bg-cream-200 text-charcoal-800'}`}>
+                      {formatUGX(balance, a.currency)}
+                    </span>
+                    <button onClick={() => setReconciling(a)} className="shrink-0 text-xs font-medium text-sage-700 hover:text-sage-800">
+                      Reconcile
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-3 text-[11px] italic text-charcoal-400">Balances are derived from your transactions. Reconcile adjusts an account when the real balance differs.</p>
+          </section>
+
+          <div className="mb-5 flex justify-end">
+            <button onClick={() => setTxModalKind('expense')} className="btn-primary">
+              <Plus className="h-4 w-4" /> Add transaction
+            </button>
+          </div>
+
+          <section>
+            <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400">
+              Transactions · {monthLabel(month)}
+            </h2>
+            {monthTransactions.length === 0 ? (
+              <p className="rounded-xl bg-cream-50 px-4 py-6 text-center text-sm text-charcoal-400">
+                Nothing recorded this month. Tap + for a few-seconds expense, or “Add transaction” for the full form.
+              </p>
+            ) : (
+              <ul className="space-y-2.5">
+                {monthTransactions.map((t) => {
+                  const transfer = isTransfer(t);
+                  const isIncome = t.kind === 'income';
+                  return (
+                    <li key={t.id} className="card group flex items-center gap-3.5 px-4 py-3">
+                      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${transfer ? 'bg-cream-200 text-charcoal-600' : isIncome ? 'bg-sage-50 text-sage-600' : 'bg-red-50 text-red-500'}`}>
+                        {transfer ? <ArrowLeftRight className="h-4 w-4" /> : isIncome ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-charcoal-900">
+                          {t.description || (transfer ? 'Transfer' : isIncome ? 'Income' : 'Expense')}
+                          {t.category && (
+                            <span className={`ml-2 rounded-md px-1.5 py-0.5 text-[11px] font-medium ${transfer ? 'bg-charcoal-800 text-white' : 'bg-cream-200 text-charcoal-600'}`}>
+                              {transfer ? 'Transfer · not income/expense' : t.category}
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-xs text-charcoal-400">
+                          {accountById.get(t.account_id)?.name ?? 'Account'} · {formatDate(t.occurred_on)}
+                        </p>
+                      </div>
+                      <p className={`tabular shrink-0 text-sm font-semibold ${transfer ? 'text-charcoal-600' : isIncome ? 'text-sage-600' : 'text-charcoal-900'}`}>
+                        {transfer ? '' : isIncome ? '+' : '−'}{formatUGX(Number(t.amount), txCurrency(t))}
+                      </p>
+                      <button
+                        onClick={() => deleteTransaction(t)}
+                        className="shrink-0 rounded-lg p-1.5 text-charcoal-300 opacity-0 transition-all hover:bg-red-50 hover:text-red-500 group-hover:opacity-100"
+                        title={transfer ? 'Delete transfer (both sides)' : 'Delete transaction'}
+                        aria-label="Delete transaction"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
+
+      <Modal open={accountModal} onClose={() => setAccountModal(false)} title="New account">
+        <AccountForm currency={defaultCurrency} onSaved={() => { setAccountModal(false); load(); }} />
+      </Modal>
+
+      <Modal open={txModalKind !== null} onClose={() => setTxModalKind(null)} title="Add transaction">
+        {txModalKind && (
+          <TransactionForm
+            accounts={accounts ?? []}
+            initialKind={txModalKind}
+            onSaved={() => { setTxModalKind(null); load(); }}
+          />
+        )}
+      </Modal>
+
+      {reconciling && (
+        <ReconcileModal
+          account={reconciling}
+          derivedBalance={balances.get(reconciling.id) ?? Number(reconciling.opening_balance)}
+          onClose={() => setReconciling(null)}
+          onSaved={() => { setReconciling(null); load(); }}
+        />
+      )}
+    </div>
+  );
+}
+
+function ComparisonRow({ label, current, previous }: { label: string; current: number; previous: number }) {
+  const pct = percentChange(current, previous);
+  return (
+    <div className="flex items-center gap-3 py-1.5">
+      <span className="w-24 shrink-0 text-sm text-charcoal-800">{label}</span>
+      <span className="tabular flex-1 text-sm font-medium text-charcoal-900">{formatCompact(current)}</span>
+      {pct === null ? (
+        <span className="rounded-full border border-cream-300 px-2 py-0.5 text-[11px] text-charcoal-400">
+          {previous === 0 && current === 0 ? '—' : 'new'}
+        </span>
+      ) : (
+        <span className={`tabular rounded-full px-2 py-0.5 text-[11px] font-medium ${pct <= 0 ? 'bg-sage-100 text-sage-700' : 'bg-red-50 text-red-600'}`}>
+          {pct > 0 ? `+${pct}%` : `${pct}%`}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function AccountForm({ currency, onSaved }: { currency: string; onSaved: () => void }) {
+  const [name, setName] = useState('');
+  const [type, setType] = useState<FinancialAccount['type']>('cash');
+  const [accountCurrency, setAccountCurrency] = useState(currency);
+  const [opening, setOpening] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const { error } = await supabase.from('financial_accounts').insert({
+      name: name.trim(),
+      type,
+      opening_balance: Number(opening) || 0,
+      currency: accountCurrency,
+    });
+    setBusy(false);
+    if (error) { setError('Could not save the account. Please try again.'); return; }
+    onSaved();
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <div>
+        <label className="label" htmlFor="acc-name">Account name</label>
+        <input id="acc-name" className="input" required value={name} onChange={(e) => setName(e.target.value)} placeholder="MTN Mobile Money" />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="label" htmlFor="acc-type">Type</label>
+          <select id="acc-type" className="input" value={type} onChange={(e) => setType(e.target.value as FinancialAccount['type'])}>
+            <option value="cash">Cash</option>
+            <option value="mobile_money">Mobile money</option>
+            <option value="bank">Bank</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="acc-currency">Currency</label>
+          <select id="acc-currency" className="input" value={accountCurrency} onChange={(e) => setAccountCurrency(e.target.value)}>
+            {['UGX', 'USD', 'EUR', 'GBP', 'KES'].map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label className="label" htmlFor="acc-opening">Opening balance</label>
+        <input id="acc-opening" className="input tabular" type="number" step="0.01" value={opening} onChange={(e) => setOpening(e.target.value)} placeholder="0" />
+      </div>
+      {error && <p className="rounded-xl border border-red-100 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
+      <button type="submit" className="btn-primary w-full" disabled={busy}>Add account</button>
+    </form>
+  );
+}
+
+function ReconcileModal({
+  account,
+  derivedBalance,
+  onClose,
+  onSaved,
+}: {
+  account: FinancialAccount;
+  derivedBalance: number;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [actual, setActual] = useState(String(derivedBalance));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const actualNum = Number(actual);
+    if (!Number.isFinite(actualNum)) {
+      setError('Enter the real current balance.');
+      setBusy(false);
+      return;
+    }
+    // Balances are derived (opening + transactions), so reconciling adjusts
+    // the opening balance by the difference.
+    const newOpening = Number(account.opening_balance) + (actualNum - derivedBalance);
+    const { error } = await supabase.from('financial_accounts').update({ opening_balance: newOpening }).eq('id', account.id);
+    setBusy(false);
+    if (error) { setError('Could not reconcile. Please try again.'); return; }
+    onSaved();
+  }
+
+  return (
+    <Modal open onClose={onClose} title={`Reconcile ${account.name}`}>
+      <form onSubmit={submit} className="space-y-4">
+        <p className="text-sm text-charcoal-600">
+          Derived balance: <strong className="tabular">{formatUGX(derivedBalance, account.currency)}</strong>.
+          If the real balance is different, enter it below and the difference will be applied.
+        </p>
+        <div>
+          <label className="label" htmlFor="rec-actual">Real balance ({account.currency})</label>
+          <input id="rec-actual" className="input tabular" type="number" step="0.01" required value={actual} onChange={(e) => setActual(e.target.value)} />
+        </div>
+        {error && <p className="rounded-xl border border-red-100 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
+        <button type="submit" className="btn-primary w-full" disabled={busy}>Reconcile account</button>
+      </form>
+    </Modal>
+  );
+}

@@ -1,0 +1,10 @@
+{
+  "owner": {
+    "username": "YOUR-GITHUB-USERNAME"
+  },
+  "records": {
+    "TXT": [
+      "p=REPLACE_ME_WITH_THE_EXACT_DKIM_VALUE_FROM_THE_RESEND_DASHBOARD"
+    ]
+  }
+}

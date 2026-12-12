@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --surface: 249 247 241;
+    --raised: 255 255 255;
+    --ink: 43 43 40;
+    --ink-muted: 143 143 138;
+    --accent: 79 107 69;
+    --accent-soft: 228 235 223;
+    --line: 229 225 211;
+  }
+
+  .dark {
+    --surface: 31 31 28;
+    --raised: 43 43 40;
+    --ink: 246 246 245;
+    --ink-muted: 194 194 190;
+    --accent: 131 163 115;
+    --accent-soft: 51 66 45;
+    --line: 74 74 70;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-cream-100 text-charcoal-800 font-sans;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  ::selection {
+    @apply bg-sage-200 text-charcoal-900;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white rounded-2xl border border-cream-300/70 shadow-soft;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-sage-600 px-4 py-2.5
+      text-sm font-medium text-white transition-colors duration-200
+      hover:bg-sage-700 active:bg-sage-800
+      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600
+      disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-cream-300
+      bg-white px-4 py-2.5 text-sm font-medium text-charcoal-800 transition-colors duration-200
+      hover:bg-cream-50 active:bg-cream-200
+      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600
+      disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-cream-300 bg-white px-3.5 py-2.5 text-sm text-charcoal-900
+      placeholder:text-charcoal-400 transition-colors duration-200
+      focus:border-sage-400 focus:outline-none focus:ring-2 focus:ring-sage-200;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wide text-charcoal-400;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}

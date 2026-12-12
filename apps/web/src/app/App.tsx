@@ -1,0 +1,90 @@
+import { useState, useEffect } from 'react';
+import { AuthProvider, useAuth } from '@/app/providers/AuthProvider';
+import AppShell from '@/app/layouts/AppShell';
+import type { TransactionFormKind } from '@/features/finance/TransactionForm';
+import AuthScreen from '@/app/AuthScreen';
+import ResetPasswordScreen from '@/app/ResetPasswordScreen';
+import { supabase } from '@/services/supabase';
+import TodayPage from '@/features/dashboard/TodayPage';
+import PlanPage from '@/features/tasks/PlanPage';
+import MoneyPage from '@/features/finance/MoneyPage';
+import JournalPage from '@/features/journal/JournalPage';
+import MorePage from '@/app/MorePage';
+import MyDayPage from '@/features/activities/MyDayPage';
+import CalendarPage from '@/features/activities/CalendarPage';
+import GoalsPage from '@/features/goals/GoalsPage';
+import HabitsPage from '@/features/habits/HabitsPage';
+import ReportsPage from '@/features/reports/ReportsPage';
+import SettingsPage from '@/features/settings/SettingsPage';
+import type { PageKey } from '@/app/router/navigation';
+
+function Root() {
+  const { session, loading } = useAuth();
+  const [page, setPage] = useState<PageKey>('today');
+  const [dataVersion, setDataVersion] = useState(0);
+  const [fullTxRequest, setFullTxRequest] = useState<{ kind: TransactionFormKind; n: number } | null>(null);
+  const [recovering, setRecovering] = useState(false);
+
+  useEffect(() => {
+    if (session) setPage('today');
+  }, [session]);
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  if (loading) return <Splash />;
+
+  if (recovering) return <ResetPasswordScreen onDone={() => setRecovering(false)} />;
+
+  if (!session) return <AuthScreen />;
+
+  return (
+    <AppShell
+      page={page}
+      onNavigate={setPage}
+      onDataSaved={() => setDataVersion((v) => v + 1)}
+      onOpenFullTransaction={(kind) => {
+        setFullTxRequest({ kind, n: Date.now() });
+        setPage('money');
+      }}
+    >
+      <div key={dataVersion}>
+        {page === 'today' && <TodayPage onNavigate={setPage} />}
+        {page === 'plan' && <PlanPage />}
+        {page === 'money' && <MoneyPage fullTxRequest={fullTxRequest} />}
+        {page === 'journal' && <JournalPage />}
+        {page === 'more' && <MorePage onNavigate={setPage} />}
+        {page === 'myday' && <MyDayPage />}
+        {page === 'calendar' && <CalendarPage />}
+        {page === 'goals' && <GoalsPage />}
+        {page === 'habits' && <HabitsPage />}
+        {page === 'reports' && <ReportsPage />}
+        {page === 'settings' && <SettingsPage />}
+      </div>
+    </AppShell>
+  );
+}
+
+function Splash() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-cream-100">
+      <div className="flex flex-col items-center gap-4">
+        <img src="/logo.png" alt="MyDay" className="h-16 w-auto" />
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-sage-200 border-t-sage-600" />
+        <p className="text-sm text-charcoal-400">Loading MyDay…</p>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <Root />
+    </AuthProvider>
+  );
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@myday/api",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env --import tsx src/server/index.ts",
+    "start": "node --env-file-if-exists=.env --import tsx src/server/index.ts",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node --env-file-if-exists=.env --import tsx src/database/migrate.ts"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "tsx": "^4.19.0"
+  }
+}
