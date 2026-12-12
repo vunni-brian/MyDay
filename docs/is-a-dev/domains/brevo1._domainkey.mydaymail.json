@@ -1,0 +1,9 @@
+{
+  "owner": {
+    "username": "vunni-brian",
+    "email": "ousamahbrianvunni@gmail.com"
+  },
+  "records": {
+    "CNAME": "b1.mydaymail-is-a-dev.dkim.brevo.com"
+  }
+}

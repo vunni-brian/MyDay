@@ -11,37 +11,38 @@ GitHub login; never share your password/token with anyone).
 
 > **Provider note:** Resend rejects public-suffix domains like
 > `*.is-a.dev`, so this plan uses **Brevo** (free tier, 300 emails/day)
-> for SMTP. If Brevo also rejects the domain, fall back to a cheap paid
-> domain (~$1–3 first year) — the DNS-file pattern below stays the same.
+> for SMTP. Brevo accepted `mydaymail.is-a.dev` and issued the records
+> below. If sending later fails verification, fall back to a cheap paid
+> domain (~$1–3 first year) — the DNS-file pattern stays the same.
 
 ## Phase 1 — register the subdomain
 
 Status: PR open in is-a-dev/register (`Register mydaymail.is-a.dev`),
-all checks green, awaiting maintainer merge.
+all checks green, awaiting maintainer merge. The Brevo ownership TXT
+(`brevo-code:…`) is already included in `domains/mydaymail.json` in that PR.
 
 1. Fork **github.com/is-a-dev/register**, add `domains/mydaymail.json`
-   (owner `vunni-brian`, `URL` record to the MyDay repo, TXT placeholder),
+   (owner `vunni-brian`, `URL` record to the MyDay repo, TXT records),
    open the PR with the template filled in.
 2. Wait for merge — `mydaymail.is-a.dev` then resolves in DNS.
 
 ## Phase 2 — add the Brevo DNS records (after Phase 1 merges)
 
-1. **Brevo → Senders & IP → Domains → Add a domain** →
-   enter `mydaymail.is-a.dev`. If Brevo rejects it as a free/public
-   domain, stop and use a paid domain instead (same steps, your domain).
-2. Brevo shows DNS records to add. Copy its **exact** values:
-   - DKIM TXT for host `brevo._domainkey` → paste the value into
-     `domains/brevo._domainkey.mydaymail.json`, replacing the
-     `REPLACE_ME_…` placeholder.
-   - SPF TXT for host `send` → already in `domains/send.mydaymail.json`;
-     confirm it matches Brevo's value character-for-character.
-   - MX for host `send` → already in `domains/send.mydaymail.json`
-     (`feedback-smtp.brevo.com`, priority 10); confirm against Brevo.
-3. In your fork, add both files from this folder's `domains/`
-   (`send.mydaymail.json`, `brevo._domainkey.mydaymail.json`) and open
-   **one** PR for both. (Nested subdomains can only be registered after
-   the parent `mydaymail.is-a.dev` exists — that's why this is Phase 2.)
-4. After merge, Brevo → domain → **Verify** (can take minutes–hours).
+Brevo's exact records for `mydaymail.is-a.dev` (from its domain wizard):
+
+| File in this folder | Record | Value |
+|---|---|---|
+| `mydaymail.json` (root, Phase 1) | TXT `@` | `myday-mail`, `brevo-code:efd32df0bb777b92a969fc079a376b57` |
+| `brevo1._domainkey.mydaymail.json` | CNAME `brevo1._domainkey` | `b1.mydaymail-is-a-dev.dkim.brevo.com` |
+| `brevo2._domainkey.mydaymail.json` | CNAME `brevo2._domainkey` | `b2.mydaymail-is-a-dev.dkim.brevo.com` |
+| `_dmarc.mydaymail.json` | TXT `_dmarc` | `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com` |
+
+Brevo's wizard shows **no SPF/MX records needed** for this domain (it
+aligns sending via DKIM CNAMEs). Nested subdomain files can only be
+registered after the parent `mydaymail.is-a.dev` exists and is merged —
+that's why this is Phase 2. Open one PR adding the three nested files,
+wait for merge, then Brevo → domain → **Verify records** /
+**Authenticate domain** (can take minutes–hours to propagate).
 
 ## Phase 3 — point Supabase at Brevo
 
