@@ -5,6 +5,7 @@ import type { TransactionFormKind } from '@/features/finance/TransactionForm';
 import AuthScreen from '@/app/AuthScreen';
 import ResetPasswordScreen from '@/app/ResetPasswordScreen';
 import { supabase } from '@/services/supabase';
+import { flushQueue } from '@/lib/offline';
 import TodayPage from '@/features/dashboard/TodayPage';
 import PlanPage from '@/features/tasks/PlanPage';
 import MoneyPage from '@/features/finance/MoneyPage';
@@ -35,6 +36,27 @@ function Root() {
     });
     return () => data.subscription.unsubscribe();
   }, []);
+
+  // Sync anything queued offline (Quick-add) once signed in and whenever
+  // connectivity returns; refresh the visible page if rows landed.
+  useEffect(() => {
+    if (!session) return;
+    let cancelled = false;
+    const flush = async () => {
+      try {
+        const synced = await flushQueue();
+        if (synced > 0 && !cancelled) setDataVersion((v) => v + 1);
+      } catch {
+        // left queued for the next attempt
+      }
+    };
+    void flush();
+    window.addEventListener('online', flush);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('online', flush);
+    };
+  }, [session]);
 
   if (loading) return <Splash />;
 

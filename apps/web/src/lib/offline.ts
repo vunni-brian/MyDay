@@ -9,6 +9,17 @@ export interface QueuedEntry {
 
 const QUEUE_KEY = 'myday:offline-queue';
 
+function newId(): string {
+  const c = globalThis.crypto as Crypto | undefined;
+  if (c?.randomUUID) return c.randomUUID();
+  // RFC 4122 v4 fallback for environments without crypto.randomUUID.
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => {
+    const r = (Math.random() * 16) | 0;
+    const v = ch === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
 export function readQueue(): QueuedEntry[] {
   try {
     const raw = localStorage.getItem(QUEUE_KEY);
@@ -19,15 +30,27 @@ export function readQueue(): QueuedEntry[] {
 }
 
 function writeQueue(queue: QueuedEntry[]) {
-  localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+  try {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+  } catch {
+    // Storage full/unavailable — never crash the app over the offline queue.
+    console.warn('MyDay: could not persist offline queue');
+  }
 }
 
+/**
+ * Queues a row for later sync. The payload always carries a stable
+ * client-generated `id` (preserved when the caller provides one) so that
+ * flushing can upsert by id and a retry after a partial failure can never
+ * create a duplicate row.
+ */
 export function enqueue(table: QueuedEntry['table'], payload: Record<string, unknown>) {
+  const id = typeof payload.id === 'string' && payload.id ? payload.id : newId();
   const queue = readQueue();
   queue.push({
-    id: (crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`) as string,
+    id,
     table,
-    payload,
+    payload: { ...payload, id },
     queuedAt: Date.now(),
   });
   writeQueue(queue);
@@ -38,9 +61,8 @@ export function queueSize(): number {
 }
 
 /**
- * Flushes queued entries. Each payload carries a client-generated uuid so a
- * retry after a partial upload can never create a duplicate row.
- * Returns how many entries were synced; throws on a hard failure.
+ * Flushes queued entries in order. Entries that fail stay queued for the
+ * next attempt. Returns how many entries were synced.
  */
 export async function flushQueue(): Promise<number> {
   const queue = readQueue();
@@ -66,5 +88,9 @@ export async function flushQueue(): Promise<number> {
 }
 
 export function clearQueue() {
-  localStorage.removeItem(QUEUE_KEY);
+  try {
+    localStorage.removeItem(QUEUE_KEY);
+  } catch {
+    // storage unavailable — nothing to clear
+  }
 }

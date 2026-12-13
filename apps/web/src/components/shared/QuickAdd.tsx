@@ -3,6 +3,7 @@ import { supabase } from '@/services/supabase';
 import { useAuth } from '@/app/providers/AuthProvider';
 import type { FinancialAccount, Priority, TxKind } from '@/types';
 import { todayISO } from '@/lib/format';
+import { enqueue, type QueuedEntry } from '@/lib/offline';
 import { BottomSheet, SegTabs } from '@/components/ui';
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, type TransactionFormKind } from '@/features/finance/TransactionForm';
 import { ArrowRight } from 'lucide-react';
@@ -80,6 +81,24 @@ export default function QuickAdd({
   const selectedAccount = accounts?.find((a) => a.id === accountId);
   const txKind: TxKind = tab === 'income' ? 'income' : 'expense';
 
+  /**
+   * Saves a row now, or queues it offline (no connection, or a network
+   * error from Supabase) to sync later via flushQueue. Queued saves close
+   * the sheet like normal saves — the row appears once back online.
+   */
+  async function saveRow(
+    table: QueuedEntry['table'],
+    payload: Record<string, unknown>,
+  ): Promise<'saved' | 'queued' | 'error'> {
+    if (navigator.onLine) {
+      const { error } = await supabase.from(table).insert(payload);
+      if (!error) return 'saved';
+      if (!/failed to fetch|network|load failed/i.test(error.message ?? '')) return 'error';
+    }
+    enqueue(table, payload);
+    return 'queued';
+  }
+
   async function submitMoney(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -90,7 +109,7 @@ export default function QuickAdd({
       setBusy(false);
       return;
     }
-    const { error } = await supabase.from('transactions').insert({
+    const result = await saveRow('transactions', {
       account_id: accountId,
       kind: txKind,
       amount: amt,
@@ -100,7 +119,7 @@ export default function QuickAdd({
       occurred_on: txDate,
     });
     setBusy(false);
-    if (error) {
+    if (result === 'error') {
       setError('Could not save. Please try again.');
       return;
     }
@@ -112,13 +131,13 @@ export default function QuickAdd({
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const { error } = await supabase.from('tasks').insert({
+    const result = await saveRow('tasks', {
       title: title.trim(),
       due_date: dueDate || null,
       priority,
     });
     setBusy(false);
-    if (error) {
+    if (result === 'error') {
       setError('Could not save the task. Please try again.');
       return;
     }
@@ -130,14 +149,14 @@ export default function QuickAdd({
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const { error } = await supabase.from('activities').insert({
+    const result = await saveRow('activities', {
       title: title.trim(),
       activity_date: txDate,
       start_time: startTime || null,
       end_time: endTime || null,
     });
     setBusy(false);
-    if (error) {
+    if (result === 'error') {
       setError('Could not save the activity. Please try again.');
       return;
     }
@@ -149,13 +168,13 @@ export default function QuickAdd({
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const { error } = await supabase.from('journal_entries').insert({
+    const result = await saveRow('journal_entries', {
       entry_date: todayISO(),
       title: '',
       content: content.trim(),
     });
     setBusy(false);
-    if (error) {
+    if (result === 'error') {
       setError('Could not save the entry. Please try again.');
       return;
     }
