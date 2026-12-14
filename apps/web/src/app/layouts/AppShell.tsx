@@ -21,6 +21,7 @@ const PRIMARY_KEYS: PageKey[] = ['today', 'plan', 'money', 'journal', 'more'];
 
 const PAGE_TITLES: Partial<Record<PageKey, string>> = {
   myday: 'Schedule',
+  growth: 'Growth',
   calendar: 'Calendar',
   goals: 'Goals',
   habits: 'Habits',

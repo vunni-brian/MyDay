@@ -1,16 +1,14 @@
 import type { PageKey } from '@/app/router/navigation';
 import { useAuth } from '@/app/providers/AuthProvider';
 import {
-  BarChart3, CalendarClock, CalendarDays, ChevronRight, LogOut, Repeat, Settings, Target,
+  CalendarClock, CalendarDays, ChevronRight, LogOut, Settings, TrendingUp,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 export const MORE_ITEMS: { key: PageKey; label: string; hint: string; icon: ReactNode }[] = [
+  { key: 'growth', label: 'Growth', hint: 'Goals, habits and reports', icon: <TrendingUp className="h-5 w-5" /> },
   { key: 'myday', label: 'Schedule', hint: 'Day-by-day activities', icon: <CalendarClock className="h-5 w-5" /> },
   { key: 'calendar', label: 'Calendar', hint: 'Events by month', icon: <CalendarDays className="h-5 w-5" /> },
-  { key: 'goals', label: 'Goals', hint: 'Milestones and progress', icon: <Target className="h-5 w-5" /> },
-  { key: 'habits', label: 'Habits', hint: 'Weekly check-ins and streaks', icon: <Repeat className="h-5 w-5" /> },
-  { key: 'reports', label: 'Reports', hint: 'Money and life summary', icon: <BarChart3 className="h-5 w-5" /> },
   { key: 'settings', label: 'Settings', hint: 'Profile, currency and export', icon: <Settings className="h-5 w-5" /> },
 ];
 

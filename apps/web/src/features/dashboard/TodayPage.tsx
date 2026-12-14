@@ -8,22 +8,24 @@ import { useTodayISO } from '@/hooks/useTodayISO';
 import { PageLoader } from '@/components/ui';
 import type { PageKey } from '@/app/router/navigation';
 import {
-  ArrowRight, Check, ChevronDown, ChevronUp, Circle, EyeOff, MoonStar, SlidersHorizontal,
+  ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, Circle, EyeOff, ListChecks, MoonStar,
+  RotateCcw, SlidersHorizontal, Wallet,
 } from 'lucide-react';
 
-type WidgetId = 'priorities' | 'tasks' | 'activities' | 'money' | 'upcoming' | 'journal' | 'reflection';
+type WidgetId = 'priorities' | 'tasks' | 'activities' | 'money' | 'insights' | 'upcoming' | 'journal' | 'reflection';
 
 const WIDGET_LABELS: Record<WidgetId, string> = {
   priorities: "Today's priorities",
   tasks: 'Tasks due today',
   activities: 'Activities',
   money: 'Money',
+  insights: 'Daily briefing',
   upcoming: 'Upcoming',
   journal: 'Recent journal',
   reflection: 'Evening reflection',
 };
 
-const DEFAULT_ORDER: WidgetId[] = ['priorities', 'tasks', 'activities', 'money', 'upcoming', 'journal', 'reflection'];
+const DEFAULT_ORDER: WidgetId[] = ['priorities', 'tasks', 'activities', 'money', 'insights', 'upcoming', 'journal', 'reflection'];
 const PREFS_KEY = 'myday:today-widgets:v1';
 
 const REFLECTION_PROMPTS = [
@@ -146,6 +148,44 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
 
   const recentJournal = journal[0] ?? null;
   const showReflection = new Date().getHours() >= 18;
+
+  // Rule-based daily briefing (no AI provider): derived only from the
+  // user's own already-loaded data for this screen.
+  const carriedCount = tasks.filter((t) => t.due_date && t.due_date < today).length;
+  const doneActivities = activities.filter((a) => a.status === 'done').length;
+  const insights: { icon: ReactNode; text: string }[] = [];
+  if (carriedCount > 0) {
+    insights.push({
+      icon: <RotateCcw className="h-3.5 w-3.5" />,
+      text: `${carriedCount} task${carriedCount === 1 ? '' : 's'} carried over — reschedule from Plan when ready.`,
+    });
+  } else if (tasksToday.length > 0) {
+    insights.push({
+      icon: <ListChecks className="h-3.5 w-3.5" />,
+      text: `${tasksToday.length} task${tasksToday.length === 1 ? '' : 's'} due today.`,
+    });
+  }
+  if (realTx.length > 0 && income > 0) {
+    insights.push({
+      icon: <Wallet className="h-3.5 w-3.5" />,
+      text: expense > income
+        ? `Spending is ${formatCompact(expense - income)} ahead of income this month.`
+        : `You are ${formatCompact(income - expense)} ahead on money this month.`,
+    });
+  }
+  if (activities.length > 0) {
+    insights.push({
+      icon: <Check className="h-3.5 w-3.5" />,
+      text: `${doneActivities} of ${activities.length} activities done today.`,
+    });
+  }
+  if (!recentJournal || recentJournal.entry_date !== today) {
+    insights.push({
+      icon: <BookOpen className="h-3.5 w-3.5" />,
+      text: showReflection ? 'No journal entry yet today — a few lines tonight?' : 'No journal entry yet today.',
+    });
+  }
+  const briefing = insights.slice(0, 3);
   const prompt = REFLECTION_PROMPTS[Math.floor(Date.now() / 86400000) % REFLECTION_PROMPTS.length];
 
   async function toggleTask(t: Task) {
@@ -230,29 +270,60 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
               <GuidedEmpty text="Nothing planned yet — a calm day. Add an activity with the + button." />
             ) : (
               <>
-                <ul className="space-y-3">
-                  {(activities ?? []).map((a) => (
-                    <li key={a.id} className="flex items-center gap-3">
-                      <button
-                        onClick={() => toggleActivity(a)}
-                        aria-label={a.status === 'done' ? 'Mark as planned' : 'Mark as done'}
-                        className={
-                          a.status === 'done'
-                            ? 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage-600 text-white'
-                            : 'shrink-0 rounded-full text-charcoal-300 transition-colors hover:text-sage-500'
-                        }
-                      >
-                        {a.status === 'done' ? <Check className="h-3.5 w-3.5" /> : <Circle className="h-5 w-5" />}
-                      </button>
-                      <span className="tabular w-11 shrink-0 text-xs text-charcoal-400">{a.start_time ? a.start_time.slice(0, 5) : ''}</span>
-                      <p className={`min-w-0 flex-1 truncate text-sm ${a.status === 'done' ? 'text-charcoal-400 line-through' : 'font-medium text-charcoal-800'}`}>
-                        {a.title}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
+                <div className="relative">
+                  <span aria-hidden className="absolute bottom-2 left-[67px] top-3 w-px bg-cream-300" />
+                  <ul className="space-y-4">
+                    {(activities ?? []).map((a) => (
+                      <li key={a.id} className="relative flex items-start gap-3">
+                        <span className="tabular w-11 shrink-0 pt-0.5 text-right text-xs text-charcoal-400">
+                          {a.start_time ? a.start_time.slice(0, 5) : ''}
+                        </span>
+                        <button
+                          onClick={() => toggleActivity(a)}
+                          aria-label={a.status === 'done' ? 'Mark as planned' : 'Mark as done'}
+                          className={
+                            a.status === 'done'
+                              ? 'relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage-600 text-white ring-4 ring-white'
+                              : 'relative z-10 shrink-0 rounded-full bg-white text-charcoal-300 ring-4 ring-white transition-colors hover:text-sage-500'
+                          }
+                        >
+                          {a.status === 'done' ? <Check className="h-3.5 w-3.5" /> : <Circle className="h-5 w-5" />}
+                        </button>
+                        <div className="min-w-0 flex-1 pt-0.5">
+                          <p className={`truncate text-sm ${a.status === 'done' ? 'text-charcoal-400 line-through' : 'font-medium text-charcoal-800'}`}>
+                            {a.title}
+                          </p>
+                          {(a.end_time || a.notes) && (
+                            <p className="truncate text-xs text-charcoal-400">
+                              {[a.end_time ? `until ${a.end_time.slice(0, 5)}` : '', a.notes].filter(Boolean).join(' · ')}
+                            </p>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
                 <p className="mt-3 text-[11px] italic text-charcoal-400">Outlined = planned, filled = done</p>
               </>
+            )}
+          </Widget>
+        );
+      case 'insights':
+        return (
+          <Widget key={id} {...widgetProps(id)}>
+            {briefing.length === 0 ? (
+              <GuidedEmpty text="Your daily briefing will appear once you add tasks, money or activities." />
+            ) : (
+              <ul className="space-y-2.5">
+                {briefing.map((ins, i) => (
+                  <li key={i} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage-50 text-sage-600">
+                      {ins.icon}
+                    </span>
+                    <p className="text-sm text-charcoal-700">{ins.text}</p>
+                  </li>
+                ))}
+              </ul>
             )}
           </Widget>
         );

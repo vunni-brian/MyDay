@@ -12,6 +12,7 @@ import MoneyPage from '@/features/finance/MoneyPage';
 import JournalPage from '@/features/journal/JournalPage';
 import MorePage from '@/app/MorePage';
 import MyDayPage from '@/features/activities/MyDayPage';
+import GrowthPage from '@/features/growth/GrowthPage';
 import CalendarPage from '@/features/activities/CalendarPage';
 import GoalsPage from '@/features/goals/GoalsPage';
 import HabitsPage from '@/features/habits/HabitsPage';
@@ -81,6 +82,7 @@ function Root() {
         {page === 'journal' && <JournalPage />}
         {page === 'more' && <MorePage onNavigate={setPage} />}
         {page === 'myday' && <MyDayPage />}
+        {page === 'growth' && <GrowthPage />}
         {page === 'calendar' && <CalendarPage />}
         {page === 'goals' && <GoalsPage />}
         {page === 'habits' && <HabitsPage />}

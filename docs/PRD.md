@@ -24,6 +24,18 @@ password-reset emails, session management, change password, scheduled
 account deletion with a 7-day grace period — see `docs/ACCOUNT-DELETION.md`).
 All personal data is private to the signed-in user via Row Level Security.
 
+## Direction (hybrid)
+
+MyDay combines a Structured-style daily planner with Inveroos-style money
+awareness in one place — the principle is connecting **time, money and
+progress**: what did I accomplish today, where did my money go, am I
+making progress? Adopted so far: vertical daily timeline + completion
+circles on Today, a circular monthly-balance gauge on Money, a Growth hub
+(Goals/Habits/Reports under More), and a rule-based daily briefing widget
+(computed from the user's own data, no AI provider). Not yet: budgets,
+investments, photo transactions, weekly calendar strip, light/dark theme
+toggle, and a real LLM-backed AI coach.
+
 ## Not built yet
 
 - AI coach (`features/ai-coach/` is reserved; no data leaves the app for AI).

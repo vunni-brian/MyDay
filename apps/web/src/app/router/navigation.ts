@@ -10,6 +10,7 @@ export type PageKey =
   | 'journal'
   | 'more'
   | 'myday'
+  | 'growth'
   | 'calendar'
   | 'goals'
   | 'habits'

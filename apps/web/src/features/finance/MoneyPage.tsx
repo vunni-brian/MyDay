@@ -216,6 +216,8 @@ export default function MoneyPage({
             </div>
           </div>
 
+          <BalanceGauge income={income} expense={expense} currency={activeCurrency} month={month} />
+
           <section className="card mb-5 p-5">
             <h2 className="mb-4 text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400">Spending by category</h2>
             {categoryTotals.length === 0 ? (
@@ -356,6 +358,71 @@ export default function MoneyPage({
         />
       )}
     </div>
+  );
+}
+
+/**
+ * Circular monthly-balance gauge (hybrid direction): the ring shows how
+ * much of this month's income has been spent; the centre shows the net.
+ */
+function BalanceGauge({ income, expense, currency, month }: { income: number; expense: number; currency: string; month: string }) {
+  const net = income - expense;
+  const spentPct = income > 0 ? Math.min(expense / income, 1) : expense > 0 ? 1 : 0;
+  const r = 52;
+  const circumference = 2 * Math.PI * r;
+  const over = expense > income && income > 0;
+
+  return (
+    <section className="card mb-5 flex flex-col items-center gap-6 p-5 sm:flex-row">
+      <div className="relative h-[132px] w-[132px] shrink-0" role="img" aria-label={`Net ${net >= 0 ? 'positive' : 'negative'} ${formatUGX(Math.abs(net), currency)} this month`}>
+        <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
+          <circle cx="60" cy="60" r={r} fill="none" stroke="#F1EEE4" strokeWidth="10" />
+          <circle
+            cx="60"
+            cy="60"
+            r={r}
+            fill="none"
+            stroke={over ? '#DC2626' : '#67875A'}
+            strokeWidth="10"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference * (1 - spentPct)}
+            style={{ transition: 'stroke-dashoffset 0.6s ease' }}
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-[10px] font-medium uppercase tracking-wide text-charcoal-400">Net</span>
+          <span className={`tabular text-lg font-bold ${net >= 0 ? 'text-sage-700' : 'text-red-500'}`}>
+            {net >= 0 ? '+' : '−'}{formatCompact(Math.abs(net))}
+          </span>
+          <span className="text-[10px] text-charcoal-400">{currency}</span>
+        </div>
+      </div>
+      <div className="w-full flex-1">
+        <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400">
+          Monthly balance · {monthLabel(month)}
+        </h2>
+        <dl className="space-y-1.5 text-sm">
+          <div className="flex justify-between gap-4">
+            <dt className="text-charcoal-500">Income</dt>
+            <dd className="tabular font-medium text-charcoal-900">{formatUGX(income, currency)}</dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-charcoal-500">Expenses</dt>
+            <dd className="tabular font-medium text-charcoal-900">{formatUGX(expense, currency)}</dd>
+          </div>
+        </dl>
+        <p className="mt-3 text-xs leading-relaxed text-charcoal-500">
+          {income > 0
+            ? over
+              ? `Spending is ${Math.round((expense / income) * 100)}% of income this month — ${formatUGX(expense - income, currency)} over.`
+              : `${Math.round((expense / income) * 100)}% of this month's income spent so far.`
+            : expense > 0
+              ? 'No income recorded this month yet, but expenses are in.'
+              : 'No money recorded this month yet — the ring fills as income and spending land.'}
+        </p>
+      </div>
+    </section>
   );
 }
 
