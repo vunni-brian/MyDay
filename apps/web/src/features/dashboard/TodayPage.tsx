@@ -274,20 +274,24 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
                   <span aria-hidden className="absolute bottom-2 left-[67px] top-3 w-px bg-cream-300" />
                   <ul className="space-y-4">
                     {(activities ?? []).map((a) => (
-                      <li key={a.id} className="relative flex items-start gap-3">
+                      <li key={a.id} className="group relative flex items-start gap-3">
                         <span className="tabular w-11 shrink-0 pt-0.5 text-right text-xs text-charcoal-400">
                           {a.start_time ? a.start_time.slice(0, 5) : ''}
                         </span>
                         <button
                           onClick={() => toggleActivity(a)}
                           aria-label={a.status === 'done' ? 'Mark as planned' : 'Mark as done'}
-                          className={
-                            a.status === 'done'
-                              ? 'relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage-600 text-white ring-4 ring-white'
-                              : 'relative z-10 shrink-0 rounded-full bg-white text-charcoal-300 ring-4 ring-white transition-colors hover:text-sage-500'
-                          }
+                          className="relative z-10 -my-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
                         >
-                          {a.status === 'done' ? <Check className="h-3.5 w-3.5" /> : <Circle className="h-5 w-5" />}
+                          {a.status === 'done' ? (
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sage-600 text-white ring-4 ring-white">
+                              <Check className="h-3.5 w-3.5" />
+                            </span>
+                          ) : (
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-charcoal-300 ring-4 ring-white transition-colors group-hover:text-sage-500">
+                              <Circle className="h-5 w-5" />
+                            </span>
+                          )}
                         </button>
                         <div className="min-w-0 flex-1 pt-0.5">
                           <p className={`truncate text-sm ${a.status === 'done' ? 'text-charcoal-400 line-through' : 'font-medium text-charcoal-800'}`}>
@@ -403,7 +407,7 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
   const visibleWidgets = prefs.order.filter((id) => !prefs.hidden.includes(id));
 
   return (
-    <div className="animate-fade-up mx-auto w-full max-w-2xl">
+    <div className="animate-fade-up mx-auto w-full max-w-2xl lg:max-w-5xl">
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-charcoal-900">
@@ -427,7 +431,7 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
         </p>
       )}
 
-      <div className="space-y-4">
+      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
         {visibleWidgets.map((id) => renderWidget(id))}
       </div>
 
@@ -539,7 +543,7 @@ function TaskRow({ task, onToggle, trailingChip }: { task: Task; onToggle: () =>
       <button
         onClick={onToggle}
         aria-label={`Complete ${task.title}`}
-        className="shrink-0 rounded-full text-charcoal-300 transition-colors hover:text-sage-500"
+        className="-my-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-charcoal-300 transition-colors hover:text-sage-500"
       >
         <Circle className="h-5 w-5" />
       </button>

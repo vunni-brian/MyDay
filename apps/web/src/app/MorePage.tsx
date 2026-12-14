@@ -1,8 +1,9 @@
 import type { PageKey } from '@/app/router/navigation';
 import { useAuth } from '@/app/providers/AuthProvider';
 import {
-  CalendarClock, CalendarDays, ChevronRight, LogOut, Settings, TrendingUp,
+  CalendarClock, CalendarDays, ChevronRight, Download, LogOut, Settings, TrendingUp,
 } from 'lucide-react';
+import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import type { ReactNode } from 'react';
 
 export const MORE_ITEMS: { key: PageKey; label: string; hint: string; icon: ReactNode }[] = [
@@ -14,7 +15,9 @@ export const MORE_ITEMS: { key: PageKey; label: string; hint: string; icon: Reac
 
 export default function MorePage({ onNavigate }: { onNavigate: (p: PageKey) => void }) {
   const { profile, user, signOut } = useAuth();
+  const { canInstall, promptInstall } = useInstallPrompt();
   const name = profile?.full_name || user?.email || 'Account';
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
   return (
     <div className="animate-fade-up mx-auto w-full max-w-2xl">
@@ -42,6 +45,21 @@ export default function MorePage({ onNavigate }: { onNavigate: (p: PageKey) => v
           ))}
         </ul>
       </nav>
+
+      {canInstall && (
+        <button
+          onClick={() => void promptInstall()}
+          className="btn-primary mt-4 w-full"
+        >
+          <Download className="h-4 w-4" />
+          Install MyDay app
+        </button>
+      )}
+      {!canInstall && isIOS && (
+        <p className="card mt-4 px-5 py-3.5 text-sm text-charcoal-600">
+          Install MyDay: tap **Share** in Safari, then **Add to Home Screen**.
+        </p>
+      )}
 
       <button
         onClick={() => signOut()}

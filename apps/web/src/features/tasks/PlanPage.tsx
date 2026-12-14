@@ -106,7 +106,7 @@ export default function PlanPage() {
         <button
           onClick={() => toggle(t)}
           aria-label={isDone ? `Reopen ${t.title}` : `Complete ${t.title}`}
-          className={isDone ? 'text-sage-600' : 'text-charcoal-300 hover:text-sage-500'}
+          className={`-my-2 -ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${isDone ? 'text-sage-600' : 'text-charcoal-300 hover:text-sage-500'}`}
         >
           {isDone ? (
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sage-100"><Check className="h-3.5 w-3.5" /></span>
@@ -153,7 +153,7 @@ export default function PlanPage() {
   const visibleCarried = carriedOver.filter(matchesFilters);
 
   return (
-    <div className="animate-fade-up mx-auto w-full max-w-2xl">
+    <div className="animate-fade-up mx-auto w-full max-w-2xl lg:max-w-4xl">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold tracking-tight text-charcoal-900">Plan</h1>
         <button onClick={() => setCreating(true)} className="btn-primary px-3 py-2 text-xs">

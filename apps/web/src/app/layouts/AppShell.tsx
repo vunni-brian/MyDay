@@ -61,22 +61,30 @@ export default function AppShell({
     <button
       key={item.key}
       onClick={() => onNavigate(item.key)}
+      title={item.label}
       aria-current={active ? 'page' : undefined}
-      className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-200 ${
+      className={`flex w-full items-center justify-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-200 lg:justify-start ${
         active ? 'bg-sage-100 text-sage-700' : 'text-charcoal-600 hover:bg-cream-100 hover:text-charcoal-900'
       }`}
     >
       {item.icon}
-      {item.label}
+      <span className="hidden lg:inline">{item.label}</span>
     </button>
   );
 
   return (
     <div className="min-h-screen bg-cream-100">
-      {/* Desktop sidebar — same screens, sidebar instead of bottom tabs (per wireframe index) */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-cream-300/70 bg-white px-4 py-6 md:flex">
-        <button onClick={() => onNavigate('today')} className="flex items-center px-2" aria-label="MyDay home">
-          <img src="/logo.png" alt="MyDay" className="h-10 w-auto" />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-sage-600 focus:px-4 focus:py-2 focus:text-sm focus:text-white"
+      >
+        Skip to content
+      </a>
+      {/* Sidebar: icon rail on tablets (md), full labels from lg up */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[76px] flex-col border-r border-cream-300/70 bg-white px-2 py-6 md:flex lg:w-60 lg:px-4">
+        <button onClick={() => onNavigate('today')} className="flex items-center justify-center px-2 lg:justify-start" aria-label="MyDay home">
+          <img src="/favicon.svg" alt="" className="h-9 w-9 lg:hidden" />
+          <img src="/logo.png" alt="MyDay" className="hidden h-10 w-auto lg:block" />
         </button>
 
         <nav className="mt-8 flex flex-col gap-1" aria-label="Primary">
@@ -84,7 +92,7 @@ export default function AppShell({
         </nav>
 
         <div className="mt-8 flex-1 overflow-y-auto">
-          <p className="px-3.5 pb-1.5 text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400">More</p>
+          <p className="hidden px-3.5 pb-1.5 text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400 lg:block">More</p>
           <nav className="flex flex-col gap-1" aria-label="More sections">
             {MORE_ITEMS.filter((i) => i.key !== 'settings').map((item) => navButton(item, page === item.key))}
           </nav>
@@ -92,8 +100,8 @@ export default function AppShell({
 
         <div className="border-t border-cream-200 pt-4">
           {navButton({ key: 'settings', label: 'Settings', icon: <Settings className="h-[18px] w-[18px]" /> }, page === 'settings')}
-          <div className="flex items-center justify-between px-3.5 py-2">
-            <span className="truncate text-sm text-charcoal-600">{name}</span>
+          <div className="flex items-center justify-center px-3.5 py-2 lg:justify-between">
+            <span className="hidden truncate text-sm text-charcoal-600 lg:block">{name}</span>
             <button
               onClick={() => signOut()}
               title="Sign out"
@@ -121,7 +129,7 @@ export default function AppShell({
       </header>
 
       {/* Content — primary screens render their own app-bar header (per wireframe) */}
-      <main className="px-4 pb-28 pt-6 md:ml-60 md:px-8 md:pb-12">
+      <main id="main-content" className="px-4 pb-28 pt-6 md:ml-[76px] md:px-8 md:pb-12 lg:ml-60">
         <div className="mx-auto max-w-5xl">
           {!PRIMARY_KEYS.includes(page) && PAGE_TITLES[page] && (
             <h1 className="mb-6 text-2xl font-semibold tracking-tight text-charcoal-900">{PAGE_TITLES[page]}</h1>

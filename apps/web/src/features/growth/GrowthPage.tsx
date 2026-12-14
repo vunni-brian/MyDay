@@ -15,7 +15,7 @@ export default function GrowthPage() {
   const [tab, setTab] = useState<GrowthTab>('goals');
 
   return (
-    <div className="animate-fade-up mx-auto w-full max-w-3xl">
+    <div className="animate-fade-up mx-auto w-full max-w-3xl lg:max-w-5xl">
       <SegTabs
         ariaLabel="Growth sections"
         value={tab}

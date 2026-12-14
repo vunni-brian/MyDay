@@ -36,6 +36,29 @@ circles on Today, a circular monthly-balance gauge on Money, a Growth hub
 investments, photo transactions, weekly calendar strip, light/dark theme
 toggle, and a real LLM-backed AI coach.
 
+## Responsive design
+
+One responsive PWA, intentionally different experiences per size class
+(not a shrunken desktop):
+
+- **Mobile (320–767px):** single column, bottom tab bar, sticky top bar,
+  compact timeline, global Quick-add sheet/FAB.
+- **Tablet (768–1023px):** collapsible icon-rail sidebar (76px, labels
+  from `lg`), touch targets ≥44px on primary toggles.
+- **Desktop (1024px+):** full sidebar with logo + labels, Today widgets
+  in a two-column grid, wider Plan/Money/Growth layouts, side-by-side
+  Money panels.
+- **Installable PWA:** manifest (192/512 icons), service worker app-shell
+  caching, in-app install prompt (More tab; iOS hint text), offline queue
+  for Quick-add + journal device drafts.
+- **Accessibility:** skip-to-content link, labelled nav landmarks,
+  `aria-current` states, focus-visible button styles, Escape dismissal
+  on sheets/dialogs.
+
+Deferred deliberately: dark-mode theming (needs a full design pass —
+components use the light palette directly), camera/photo expense capture
+(needs a Supabase Storage bucket + policies first), and swipe gestures.
+
 ## Not built yet
 
 - AI coach (`features/ai-coach/` is reserved; no data leaves the app for AI).

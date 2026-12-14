@@ -145,7 +145,7 @@ export default function MoneyPage({
   const maxCategory = categoryTotals[0]?.[1] ?? 1;
 
   return (
-    <div className="animate-fade-up mx-auto w-full max-w-3xl">
+    <div className="animate-fade-up mx-auto w-full max-w-3xl lg:max-w-5xl">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold tracking-tight text-charcoal-900">Money</h1>
         <div className="flex items-center gap-1">
@@ -218,7 +218,8 @@ export default function MoneyPage({
 
           <BalanceGauge income={income} expense={expense} currency={activeCurrency} month={month} />
 
-          <section className="card mb-5 p-5">
+          <div className="mb-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5">
+          <section className="card mb-5 p-5 lg:mb-0">
             <h2 className="mb-4 text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400">Spending by category</h2>
             {categoryTotals.length === 0 ? (
               <p className="rounded-xl bg-cream-50 px-4 py-6 text-center text-sm text-charcoal-400">
@@ -244,6 +245,7 @@ export default function MoneyPage({
             <ComparisonRow label="Income" current={income} previous={prevIncome} />
             <ComparisonRow label="Expenses" current={expense} previous={prevExpense} />
           </section>
+          </div>
 
           <section className="card mb-5 p-5">
             <div className="mb-3 flex items-center justify-between gap-2">

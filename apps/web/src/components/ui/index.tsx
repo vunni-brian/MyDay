@@ -88,7 +88,7 @@ export function SegTabs<T extends string>({
           role="tab"
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`flex-1 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors ${
+          className={`min-w-0 flex-1 truncate rounded-lg px-2 py-1.5 text-sm font-medium transition-colors ${
             value === o.value ? 'bg-sage-600 text-white' : 'text-charcoal-400 hover:text-charcoal-800'
           }`}
         >
