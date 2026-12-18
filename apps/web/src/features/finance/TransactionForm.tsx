@@ -4,6 +4,7 @@ import type { FinancialAccount, TxKind } from '@/types';
 import { todayISO } from '@/lib/format';
 import { TRANSFER_CATEGORY } from '@/lib/money';
 import { SegTabs } from '@/components/ui';
+import { Switch } from '@/components/ui/switch';
 import { ArrowRight } from 'lucide-react';
 
 export type TransactionFormKind = TxKind | 'transfer';
@@ -237,21 +238,15 @@ export default function TransactionForm({
       </div>
 
       {kind !== 'transfer' && (
-        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-cream-300 px-3.5 py-3" htmlFor="txf-essential">
-          <span className="text-sm text-charcoal-800">Essential</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={essential}
+        <div className="flex items-center justify-between rounded-xl border border-cream-300 px-3.5 py-3">
+          <span id="txf-essential-label" className="text-sm text-charcoal-800">Essential</span>
+          <Switch
             id="txf-essential"
-            onClick={() => setEssential((v) => !v)}
-            className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${essential ? 'bg-sage-600' : 'bg-cream-300'}`}
-          >
-            <span
-              className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${essential ? 'left-[22px]' : 'left-0.5'}`}
-            />
-          </button>
-        </label>
+            aria-labelledby="txf-essential-label"
+            checked={essential}
+            onCheckedChange={setEssential}
+          />
+        </div>
       )}
 
       {error && <p className="rounded-xl border border-red-100 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}

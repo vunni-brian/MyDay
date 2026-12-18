@@ -8,9 +8,29 @@
     --raised: 255 255 255;
     --ink: 43 43 40;
     --ink-muted: 143 143 138;
-    --accent: 79 107 69;
+    --accent: 228 235 223;
     --accent-soft: 228 235 223;
     --line: 229 225 211;
+    /* shadcn/ui tokens, mapped to the MyDay sage/cream brand palette */
+    --background: 249 247 241;
+    --foreground: 43 43 40;
+    --card: 255 255 255;
+    --card-foreground: 43 43 40;
+    --popover: 255 255 255;
+    --popover-foreground: 43 43 40;
+    --primary: 79 107 69;
+    --primary-foreground: 255 255 255;
+    --secondary: 241 238 228;
+    --secondary-foreground: 43 43 40;
+    --muted: 241 238 228;
+    --muted-foreground: 143 143 138;
+    --accent-foreground: 43 43 40;
+    --destructive: 220 38 38;
+    --destructive-foreground: 255 255 255;
+    --border: 229 225 211;
+    --input: 229 225 211;
+    --ring: 79 107 69;
+    --radius: 0.75rem;
   }
 
   .dark {
@@ -18,9 +38,27 @@
     --raised: 43 43 40;
     --ink: 246 246 245;
     --ink-muted: 194 194 190;
-    --accent: 131 163 115;
+    --accent: 51 66 45;
     --accent-soft: 51 66 45;
     --line: 74 74 70;
+    --background: 31 31 28;
+    --foreground: 246 246 245;
+    --card: 43 43 40;
+    --card-foreground: 246 246 245;
+    --popover: 43 43 40;
+    --popover-foreground: 246 246 245;
+    --primary: 131 163 115;
+    --primary-foreground: 31 31 28;
+    --secondary: 51 66 45;
+    --secondary-foreground: 246 246 245;
+    --muted: 51 66 45;
+    --muted-foreground: 194 194 190;
+    --accent-foreground: 246 246 245;
+    --destructive: 248 113 113;
+    --destructive-foreground: 31 31 28;
+    --border: 74 74 70;
+    --input: 74 74 70;
+    --ring: 131 163 115;
   }
 
   html {

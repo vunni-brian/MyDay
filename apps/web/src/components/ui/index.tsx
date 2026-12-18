@@ -1,5 +1,7 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { Dialog, DialogClose, DialogContent, DialogTitle } from './dialog';
+import { Sheet, SheetContent, SheetTitle } from './sheet';
 
 export function EmptyState({
   icon,
@@ -32,39 +34,31 @@ export function Modal({
   title: string;
   children: ReactNode;
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [open, onClose]);
-
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-charcoal-900/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onClick={onClose}>
-      <div
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-6 shadow-lift animate-fade-up sm:rounded-2xl"
-        onClick={(e) => e.stopPropagation()}
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose();
+      }}
+    >
+      <DialogContent
+        aria-describedby={undefined}
+        className="animate-fade-up bottom-0 left-0 right-0 top-auto block max-h-[90vh] w-full max-w-md translate-x-0 translate-y-0 overflow-y-auto rounded-t-2xl bg-white p-6 sm:bottom-auto sm:left-[50%] sm:right-auto sm:top-[50%] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl"
       >
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-charcoal-900">{title}</h2>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-charcoal-400 transition-colors hover:bg-cream-100 hover:text-charcoal-800"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <DialogTitle className="text-lg font-semibold text-charcoal-900">{title}</DialogTitle>
+          <DialogClose asChild>
+            <button
+              className="rounded-lg p-1.5 text-charcoal-400 transition-colors hover:bg-cream-100 hover:text-charcoal-800"
+              aria-label="Close"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </DialogClose>
         </div>
         {children}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -110,44 +104,25 @@ export function BottomSheet({
   title: string;
   children: ReactNode;
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [open, onClose]);
-
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-charcoal-900/30 backdrop-blur-[2px]" onClick={onClose} role="presentation">
-      <div
-        className="animate-fade-up max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white px-5 pb-6 pt-2.5 shadow-lift"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
+    <Sheet
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose();
+      }}
+    >
+      <SheetContent
+        side="bottom"
+        aria-describedby={undefined}
+        className="animate-fade-up mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white px-5 pb-6 pt-2.5"
       >
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-cream-300" />
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-base font-semibold text-charcoal-900">{title}</h2>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-charcoal-400 transition-colors hover:bg-cream-100 hover:text-charcoal-800"
-            aria-label="Close"
-          >
-            <X className="h-4 w-4" />
-          </button>
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-cream-300" aria-hidden />
+        <div className="mb-4">
+          <SheetTitle className="text-base font-semibold text-charcoal-900">{title}</SheetTitle>
         </div>
         {children}
-      </div>
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
