@@ -9,6 +9,6 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['apps/api/**/*.test.ts', 'apps/web/**/*.test.ts', 'packages/**/*.test.ts'],
+    include: ['api/**/*.test.ts', 'apps/api/**/*.test.ts', 'apps/web/**/*.test.ts', 'packages/**/*.test.ts'],
   },
 });

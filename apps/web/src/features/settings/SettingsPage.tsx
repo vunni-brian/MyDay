@@ -3,7 +3,7 @@ import { useAuth } from '@/app/providers/AuthProvider';
 import { supabase } from '@/services/supabase';
 import type { AccountDeletionRequest } from '@/types';
 import { formatDate } from '@/lib/format';
-import { Loader2, ShieldAlert } from 'lucide-react';
+import { Loader2, MessageCircle, ShieldAlert } from 'lucide-react';
 import ExportData from '@/features/settings/ExportData';
 
 export default function SettingsPage() {
@@ -53,6 +53,8 @@ export default function SettingsPage() {
       </section>
 
       <SecuritySection />
+
+      <WhatsAppSection />
 
       <section className="card p-6">
         <h3 className="text-sm font-semibold text-charcoal-900">Privacy</h3>
@@ -346,6 +348,184 @@ function SecuritySection() {
           </>
         )}
       </div>
+    </section>
+  );
+}
+
+interface WhatsAppLinkRow {
+  phone_e164: string;
+  linked_at: string | null;
+  code_expires_at: string | null;
+}
+
+function normalizePhone(input: string): string | null {
+  const trimmed = input.trim();
+  const digits = trimmed.replace(/[^\d]/g, '');
+  if (digits.length < 9) return null;
+  if (trimmed.startsWith('+')) return `+${digits}`;
+  if (digits.startsWith('256')) return `+${digits}`;
+  if (digits.startsWith('0')) return `+256${digits.slice(1)}`;
+  return `+256${digits}`;
+}
+
+function maskPhone(phone: string): string {
+  const digits = phone.replace(/[^\d]/g, '');
+  if (digits.length < 6) return phone;
+  return `+${digits.slice(0, 3)} ••• ••• ${digits.slice(-2)}`;
+}
+
+async function sha256Hex(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function WhatsAppSection() {
+  const { user } = useAuth();
+  const [link, setLink] = useState<WhatsAppLinkRow | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [missingTable, setMissingTable] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [pendingCode, setPendingCode] = useState<{ code: string; phone: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const { data, error } = await supabase
+        .from('whatsapp_links')
+        .select('phone_e164, linked_at, code_expires_at')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (error && /whatsapp_links|schema cache|42P01|PGRST205/i.test(error.message)) {
+        setMissingTable(true);
+      } else if (data) {
+        setLink(data as WhatsAppLinkRow);
+      }
+      setLoaded(true);
+    })();
+  }, [user]);
+
+  async function generateCode() {
+    if (!user) return;
+    setError(null);
+    const normalized = normalizePhone(phone);
+    if (!normalized) {
+      setError('Enter a valid phone number, e.g. +256700000000.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const code = String(100000 + Math.floor(Math.random() * 900000));
+      const hash = await sha256Hex(code);
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+      const { error } = await supabase.from('whatsapp_links').upsert(
+        {
+          user_id: user.id,
+          phone_e164: normalized,
+          code_hash: hash,
+          code_expires_at: expiresAt,
+          linked_at: null,
+        },
+        { onConflict: 'user_id' },
+      );
+      if (error) throw error;
+      setPendingCode({ code, phone: normalized });
+      setLink({ phone_e164: normalized, linked_at: null, code_expires_at: expiresAt });
+    } catch (err) {
+      setError(
+        err instanceof Error && /whatsapp_links|schema cache|42P01|PGRST205/i.test(err.message)
+          ? "WhatsApp linking isn't enabled yet — apply migration 20261218130000_whatsapp_links.sql in Supabase first."
+          : err instanceof Error ? err.message : 'Could not generate a code. Please try again.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function unlink() {
+    if (!user) return;
+    setBusy(true);
+    setError(null);
+    const { error } = await supabase.from('whatsapp_links').delete().eq('user_id', user.id);
+    setBusy(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setLink(null);
+    setPendingCode(null);
+    setPhone('');
+  }
+
+  return (
+    <section className="card p-6">
+      <h3 className="flex items-center gap-1.5 text-sm font-semibold text-charcoal-900">
+        <MessageCircle className="h-4 w-4 text-sage-600" /> WhatsApp
+      </h3>
+      <p className="mt-2 text-sm leading-relaxed text-charcoal-600">
+        Enter expenses, tasks and journal lines straight from WhatsApp — send e.g.
+        <span className="font-mono text-xs"> expense 12000 food</span>,
+        <span className="font-mono text-xs"> task Pay rent tomorrow</span>, or any text to journal it.
+      </p>
+
+      {!loaded ? (
+        <p className="mt-3 text-sm text-charcoal-500">Checking WhatsApp link…</p>
+      ) : missingTable ? (
+        <p className="mt-3 rounded-xl bg-cream-100 px-4 py-3 text-sm text-charcoal-600">
+          WhatsApp linking isn&apos;t enabled yet — apply migration{' '}
+          <span className="font-mono text-xs">20261218130000_whatsapp_links.sql</span> in Supabase, then refresh.
+        </p>
+      ) : link?.linked_at ? (
+        <>
+          <p className="mt-3 text-sm text-charcoal-700">
+            Connected: <strong>{maskPhone(link.phone_e164)}</strong>
+            {link.linked_at && <> since {formatDate(link.linked_at.slice(0, 10))}</>}
+          </p>
+          <button onClick={unlink} disabled={busy} className="mt-3 text-sm font-medium text-red-500 hover:text-red-600 disabled:opacity-50">
+            Unlink this number
+          </button>
+        </>
+      ) : pendingCode ? (
+        <>
+          <p className="mt-3 text-sm text-charcoal-700">
+            Send this code as a WhatsApp message to the MyDay number, from <strong>{maskPhone(pendingCode.phone)}</strong>:
+          </p>
+          <p className="tabular mt-2 inline-block rounded-xl bg-sage-50 px-4 py-2 text-2xl font-bold tracking-widest text-sage-700">
+            {pendingCode.code}
+          </p>
+          <p className="mt-2 text-xs text-charcoal-400">Code expires in 10 minutes. After linking, refresh this page to see Connected.</p>
+          <button onClick={unlink} disabled={busy} className="mt-3 text-sm font-medium text-red-500 hover:text-red-600 disabled:opacity-50">
+            Cancel link
+          </button>
+        </>
+      ) : (
+        <>
+          <div className="mt-4 flex gap-2">
+            <div className="flex-1">
+              <label className="label" htmlFor="wa-phone">Your WhatsApp number</label>
+              <input
+                id="wa-phone"
+                className="input tabular"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+256700000000"
+                autoComplete="tel"
+              />
+            </div>
+            <button onClick={generateCode} disabled={busy} className="btn-primary mt-6 shrink-0">
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              Get code
+            </button>
+          </div>
+          <p className="mt-2 text-xs text-charcoal-400">
+            We’ll show a 6-digit code — send it to the MyDay WhatsApp number from that phone to link it.
+          </p>
+        </>
+      )}
+
+      {error && <p className="mt-3 rounded-xl border border-red-100 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
     </section>
   );
 }
