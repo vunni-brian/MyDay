@@ -54,6 +54,20 @@ export default function AuthScreen() {
     }
   }
 
+  async function handleGoogle() {
+    setError(null);
+    setBusy(true);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/?mode=signed-in` },
+    });
+    if (error) {
+      setError(error.message);
+      setBusy(false);
+    }
+    // On success the browser redirects to Google, then back with a session.
+  }
+
   async function resend(kind: 'signup' | 'recovery') {
     setError(null);
     setBusy(true);
@@ -243,6 +257,16 @@ export default function AuthScreen() {
           {mode === 'signin' ? 'Sign in' : 'Create account'}
         </button>
       </form>
+
+      <div className="mt-5 flex items-center gap-3" aria-hidden>
+        <span className="h-px flex-1 bg-cream-300" />
+        <span className="text-xs text-charcoal-400">or continue with</span>
+        <span className="h-px flex-1 bg-cream-300" />
+      </div>
+      <button type="button" onClick={handleGoogle} disabled={busy} className="btn-secondary mt-3 w-full">
+        <span aria-hidden className="text-base font-bold leading-none text-[#4285F4]">G</span>
+        Continue with Google
+      </button>
 
       <p className="mt-5 text-center text-sm text-charcoal-600">
         {mode === 'signin' ? "New to MyDay? " : 'Already have an account? '}

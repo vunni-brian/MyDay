@@ -39,10 +39,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle();
 
     if (!existingProfile) {
+      // Prefer the name from sign-up data / Google profile metadata over
+      // deriving one from the email address.
+      const metaName = (user.user_metadata?.full_name ?? user.user_metadata?.name) as string | undefined;
       const emailName = user.email?.split('@')[0] ?? 'Friend';
+      const baseName = metaName?.trim()
+        ? metaName.trim()
+        : emailName.charAt(0).toUpperCase() + emailName.slice(1);
       await supabase
         .from('profiles')
-        .insert({ id: user.id, full_name: emailName.charAt(0).toUpperCase() + emailName.slice(1) });
+        .insert({ id: user.id, full_name: baseName });
     }
 
     const { data: existingSettings } = await supabase

@@ -2,7 +2,11 @@
 
 ## Model
 
-- **Authentication**: Supabase Auth (email/password). Confirmation and
+- **Authentication**: Supabase Auth (email/password, plus Google OAuth via
+  “Continue with Google” once enabled under Authentication → Providers →
+  Google with a Google web OAuth client whose redirect URI is
+  `https://couotmfbcatfdphniced.supabase.co/auth/v1/callback`; the client
+  secret lives only in the Supabase dashboard). Confirmation and
   password-reset emails are sent by Supabase; reset links land in the app via
   the `PASSWORD_RECOVERY` event and must be exchanged immediately.
 - **Authorization**: PostgreSQL Row Level Security on every user table.
