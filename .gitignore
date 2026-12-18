@@ -29,3 +29,6 @@ coverage
 .env*
 
 !.env.example
+
+# Local OpenCode config (contains ephemeral tunnel URLs)
+opencode.json
