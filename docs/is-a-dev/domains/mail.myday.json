@@ -4,6 +4,8 @@
     "email": "ousamahbrianvunni@gmail.com"
   },
   "records": {
-    "CNAME": "b2.mydaymail-is-a-dev.dkim.brevo.com"
+    "TXT": [
+      "brevo-code:REPLACE_ME_WITH_THE_VALUE_FROM_THE_BREVO_WIZARD_FOR_MAIL_MYDAY"
+    ]
   }
 }

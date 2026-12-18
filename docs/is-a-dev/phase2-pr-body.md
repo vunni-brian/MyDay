@@ -22,12 +22,12 @@ DO NOT MODIFY OR REMOVE THIS TEMPLATE (INCLUDING REMOVING COMMENTS) OR YOUR PR W
 <!-- This should be a LINK to the existing domain your website is on, NOT the is-a.dev domain you're applying for. (e.g. https://abc.vercel.app, https://abc.github.io) -->
 
 <!-- WEBSITE_PREVIEW_START -->
-https://github.com/vunni-brian/MyDay
+https://my-day-nine-lake.vercel.app
 <!-- WEBSITE_PREVIEW_END -->
 
 # Website Purpose
 <!-- Please tell us the purpose or motive behind your website in between the start/end markers. For example, it is a portfolio website, etc. -->
 
 <!-- WEBSITE_PURPOSE_START -->
-This PR adds the Brevo email DNS records (DKIM CNAMEs and DMARC TXT) for the existing mydaymail.is-a.dev subdomain, which is the mail subdomain for MyDay, an open-source personal life-management web app (source linked above). The records are used only to send transactional email (signup confirmation and password-reset messages).
+This PR adds the nested mail subdomain records (Brevo ownership TXT, DKIM CNAMEs and DMARC TXT) for mail.myday.is-a.dev, under my registered root subdomain myday.is-a.dev. The root domain is the website for MyDay, an open-source personal life-management web app (deployed application linked above). The nested mail subdomain is used only to send its transactional email (signup confirmation and password-reset messages).
 <!-- WEBSITE_PURPOSE_END -->
