@@ -35,7 +35,7 @@ export default function HabitsPage() {
     if (!user) return;
     const [{ data: h, error: he }, { data: l, error: le }] = await Promise.all([
       supabase.from('habits').select('*').eq('archived', false).order('created_at', { ascending: true }),
-      supabase.from('habit_logs').select('*').gte('log_date', isoOf(new Date(Date.now() - 60 * 86400000))),
+      supabase.from('habit_logs').select('*').gte('log_date', isoOf(new Date(Date.now() - 366 * 86400000))),
     ]);
     setHabits(he ? [] : (h ?? []) as Habit[]);
     setLogs(le ? [] : (l ?? []) as HabitLog[]);
@@ -82,6 +82,36 @@ export default function HabitsPage() {
     return streak;
   }
 
+  function nextDayISO(iso: string): string {
+    const dt = new Date(`${iso}T00:00`);
+    dt.setDate(dt.getDate() + 1);
+    return isoOf(dt);
+  }
+
+  function longestStreak(habitId: string): number {
+    const dates = [...new Set(logs?.filter((l) => l.habit_id === habitId).map((l) => l.log_date) ?? [])].sort();
+    let best = 0;
+    let run = 0;
+    let prev: string | null = null;
+    for (const d of dates) {
+      run = prev !== null && d === nextDayISO(prev) ? run + 1 : 1;
+      best = Math.max(best, run);
+      prev = d;
+    }
+    return best;
+  }
+
+  function completionRate30(habitId: string): number {
+    const dates = new Set(logs?.filter((l) => l.habit_id === habitId).map((l) => l.log_date) ?? []);
+    let done = 0;
+    for (let i = 0; i < 30; i += 1) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() - i);
+      if (dates.has(isoOf(dt))) done += 1;
+    }
+    return Math.round((done / 30) * 100);
+  }
+
   const today = todayISO();
 
   if (habits === null || logs === null) return <PageLoader />;
@@ -106,6 +136,8 @@ export default function HabitsPage() {
           {habits.map((h) => {
             const count = doneCount(h.id);
             const hitTarget = count >= h.weekly_target;
+            const bestStreak = longestStreak(h.id);
+            const rate30 = completionRate30(h.id);
             return (
               <li key={h.id} className="card group px-5 py-4">
                 <div className="flex items-center justify-between gap-3">
@@ -122,6 +154,11 @@ export default function HabitsPage() {
                     <p className="mt-0.5 text-xs text-charcoal-400">
                       {count} of {h.weekly_target} this week {hitTarget && '· target reached'}
                     </p>
+                    {bestStreak > 0 && (
+                      <p className="mt-0.5 text-xs text-charcoal-400">
+                        Best streak {bestStreak} day{bestStreak === 1 ? '' : 's'} · Last 30 days {rate30}%
+                      </p>
+                    )}
                   </div>
                   <button
                     onClick={() => removeHabit(h)}

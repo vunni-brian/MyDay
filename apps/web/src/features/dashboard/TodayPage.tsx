@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { supabase } from '@/services/supabase';
+import { updateOrQueue } from '@/lib/offline';
 import { useAuth } from '@/app/providers/AuthProvider';
 import type { Activity, CalendarEvent, JournalEntry, Task, Transaction } from '@/types';
 import { formatCompact, isTransfer } from '@/lib/money';
@@ -191,13 +192,20 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
   async function toggleTask(t: Task) {
     const next = t.status === 'done' ? 'todo' : 'done';
     setTasks((prev) => prev?.map((x) => (x.id === t.id ? { ...x, status: next } : x)) ?? prev);
-    await supabase.from('tasks').update({ status: next, completed_at: next === 'done' ? new Date().toISOString() : null }).eq('id', t.id);
+    await updateOrQueue('tasks', {
+      ...(t as unknown as Record<string, unknown>),
+      status: next,
+      completed_at: next === 'done' ? new Date().toISOString() : null,
+    });
   }
 
   async function toggleActivity(a: Activity) {
     const next = a.status === 'done' ? 'planned' : 'done';
     setActivities((prev) => prev?.map((x) => (x.id === a.id ? { ...x, status: next } : x)) ?? prev);
-    await supabase.from('activities').update({ status: next }).eq('id', a.id);
+    await updateOrQueue('activities', {
+      ...(a as unknown as Record<string, unknown>),
+      status: next,
+    });
   }
 
   function moveWidget(id: WidgetId, delta: number) {

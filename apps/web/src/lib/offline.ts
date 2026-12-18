@@ -87,6 +87,25 @@ export async function flushQueue(): Promise<number> {
   return synced;
 }
 
+/**
+ * Upserts a full row now, or queues it when offline / on network error.
+ * Used for toggle-style updates (task/activity completion) where the
+ * caller holds the complete row, so an offline retry is a safe upsert.
+ * Returns true when saved or queued, false on a non-network rejection.
+ */
+export async function updateOrQueue(
+  table: QueuedEntry['table'],
+  payload: Record<string, unknown>,
+): Promise<boolean> {
+  if (navigator.onLine) {
+    const { error } = await supabase.from(table).upsert(payload, { onConflict: 'id' });
+    if (!error) return true;
+    if (!/failed to fetch|network|load failed/i.test(error.message ?? '')) return false;
+  }
+  enqueue(table, payload);
+  return true;
+}
+
 export function clearQueue() {
   try {
     localStorage.removeItem(QUEUE_KEY);

@@ -1,5 +1,6 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { supabase } from '@/services/supabase';
+import { updateOrQueue } from '@/lib/offline';
 import { useAuth } from '@/app/providers/AuthProvider';
 import type { Activity } from '@/types';
 import { todayISO, formatTime } from '@/lib/format';
@@ -36,7 +37,10 @@ export default function MyDayPage() {
   async function toggleDone(a: Activity) {
     const next = a.status === 'done' ? 'planned' : 'done';
     setActivities((prev) => prev?.map((x) => (x.id === a.id ? { ...x, status: next } : x)) ?? prev);
-    await supabase.from('activities').update({ status: next }).eq('id', a.id);
+    await updateOrQueue('activities', {
+      ...(a as unknown as Record<string, unknown>),
+      status: next,
+    });
   }
 
   async function remove(a: Activity) {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { supabase } from '@/services/supabase';
+import { updateOrQueue } from '@/lib/offline';
 import { useAuth } from '@/app/providers/AuthProvider';
 import type { Priority, Task } from '@/types';
 import { formatDate } from '@/lib/format';
@@ -59,7 +60,11 @@ export default function PlanPage() {
     const next = t.status === 'done' ? 'todo' : 'done';
     setTasks((prev) => prev?.map((x) => (x.id === t.id ? { ...x, status: next, completed_at: next === 'done' ? new Date().toISOString() : null } : x)) ?? prev);
     if (detail?.id === t.id) setDetail((d) => (d ? { ...d, status: next } : d));
-    await supabase.from('tasks').update({ status: next, completed_at: next === 'done' ? new Date().toISOString() : null }).eq('id', t.id);
+    await updateOrQueue('tasks', {
+      ...(t as unknown as Record<string, unknown>),
+      status: next,
+      completed_at: next === 'done' ? new Date().toISOString() : null,
+    });
   }
 
   async function remove(t: Task) {

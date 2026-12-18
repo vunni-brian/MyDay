@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { supabase } from '@/services/supabase';
 import { useAuth } from '@/app/providers/AuthProvider';
-import type { FinancialAccount, Transaction } from '@/types';
+import type { CategoryBudget, FinancialAccount, Transaction } from '@/types';
 import { formatUGX, formatDate, todayISO } from '@/lib/format';
 import { formatCompact, isTransfer, monthKeyOf, monthLabel, percentChange, shiftMonthKey } from '@/lib/money';
 import { EmptyState, Modal, PageLoader } from '@/components/ui';
-import TransactionForm, { type TransactionFormKind } from '@/features/finance/TransactionForm';
+import TransactionForm, { EXPENSE_CATEGORIES, type TransactionFormKind } from '@/features/finance/TransactionForm';
 import {
   Wallet, Plus, Banknote, Smartphone, Landmark, CircleDollarSign,
   ArrowDownLeft, ArrowUpRight, Trash2, ChevronLeft, ChevronRight, ArrowLeftRight,
@@ -30,7 +30,7 @@ export default function MoneyPage({
 }: {
   fullTxRequest?: { kind: TransactionFormKind; n: number } | null;
 }) {
-  const { settings } = useAuth();
+  const { user, settings } = useAuth();
   const defaultCurrency = settings?.currency ?? 'UGX';
 
   const [accounts, setAccounts] = useState<FinancialAccount[] | null>(null);
@@ -40,6 +40,9 @@ export default function MoneyPage({
   const [accountModal, setAccountModal] = useState(false);
   const [txModalKind, setTxModalKind] = useState<TransactionFormKind | null>(null);
   const [reconciling, setReconciling] = useState<FinancialAccount | null>(null);
+  const [budgets, setBudgets] = useState<CategoryBudget[]>([]);
+  const [budgetsError, setBudgetsError] = useState(false);
+  const [budgetModal, setBudgetModal] = useState<{ category: string; amount: string; existingId?: string } | null>(null);
 
   useEffect(() => {
     load();
@@ -50,12 +53,15 @@ export default function MoneyPage({
   }, [fullTxRequest]);
 
   async function load() {
-    const [{ data: acc, error: accErr }, { data: tx, error: txErr }] = await Promise.all([
+    const [{ data: acc, error: accErr }, { data: tx, error: txErr }, { data: bud, error: budErr }] = await Promise.all([
       supabase.from('financial_accounts').select('*').eq('archived', false).order('created_at', { ascending: true }),
       supabase.from('transactions').select('*').order('occurred_on', { ascending: false }).order('created_at', { ascending: false }),
+      supabase.from('category_budgets').select('*').order('category', { ascending: true }),
     ]);
     setAccounts(accErr ? [] : (acc ?? []) as FinancialAccount[]);
     setTransactions(txErr ? [] : (tx ?? []) as Transaction[]);
+    setBudgets(budErr ? [] : (bud ?? []) as CategoryBudget[]);
+    setBudgetsError(!!budErr && /category_budgets|schema cache|42P01|PGRST205/i.test(budErr.message));
   }
 
   const accountById = useMemo(() => new Map((accounts ?? []).map((a) => [a.id, a])), [accounts]);
@@ -114,6 +120,34 @@ export default function MoneyPage({
     }
     return [...sums.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
   }, [monthReal]);
+
+  const monthBudgets = useMemo(
+    () => budgets.filter((b) => b.month_key === month && b.currency === activeCurrency),
+    [budgets, month, activeCurrency],
+  );
+
+  const budgetRows = useMemo(() => {
+    const spentByCategory = new Map(categoryTotals.map(([name, amount]) => [name, amount]));
+    const categories = new Set<string>([
+      ...monthBudgets.map((b) => b.category),
+      ...categoryTotals.map(([name]) => name),
+    ]);
+    return [...categories]
+      .map((category) => ({
+        category,
+        budget: monthBudgets.find((b) => b.category === category),
+        spent: spentByCategory.get(category) ?? 0,
+      }))
+      .sort(
+        (a, b) =>
+          Number(b.budget !== undefined) - Number(a.budget !== undefined) || b.spent - a.spent,
+      );
+  }, [monthBudgets, categoryTotals]);
+
+  async function deleteBudget(b: CategoryBudget) {
+    setBudgets((prev) => prev.filter((x) => x.id !== b.id));
+    await supabase.from('category_budgets').delete().eq('id', b.id);
+  }
 
   const monthTransactions = useMemo(
     () => inCurrency((transactions ?? []).filter((t) => monthKeyOf(t.occurred_on) === month), activeCurrency),
@@ -217,6 +251,88 @@ export default function MoneyPage({
           </div>
 
           <BalanceGauge income={income} expense={expense} currency={activeCurrency} month={month} />
+
+          <section className="card mb-5 p-5">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400">
+                Budgets · {monthLabel(month)}
+              </h2>
+              <button
+                onClick={() => setBudgetModal({ category: '', amount: '' })}
+                className="btn-secondary px-3 py-1.5 text-xs"
+                disabled={budgetsError}
+              >
+                <Plus className="h-3.5 w-3.5" /> Budget
+              </button>
+            </div>
+            {budgetsError ? (
+              <p className="rounded-xl bg-cream-50 px-4 py-4 text-sm text-charcoal-500">
+                Budgets aren&apos;t enabled yet — apply migration{' '}
+                <span className="font-mono text-xs">20261218120000_category_budgets.sql</span> in Supabase, then refresh.
+              </p>
+            ) : budgetRows.length === 0 ? (
+              <p className="rounded-xl bg-cream-50 px-4 py-6 text-center text-sm text-charcoal-400">
+                No budgets for {monthLabel(month)} yet. Set one per spending category to watch progress here.
+              </p>
+            ) : (
+              <ul className="space-y-4">
+                {budgetRows.map((row) => {
+                  const budgetAmount = row.budget ? Number(row.budget.amount) : 0;
+                  const over = !!row.budget && row.spent > budgetAmount;
+                  const pct = budgetAmount > 0 ? Math.min(row.spent / budgetAmount, 1) : 0;
+                  return (
+                    <li key={row.category}>
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="truncate text-sm font-medium text-charcoal-800">{row.category}</span>
+                        <span className="tabular shrink-0 text-xs text-charcoal-500">
+                          {formatUGX(row.spent, activeCurrency)}
+                          {row.budget && <> of {formatUGX(budgetAmount, activeCurrency)}</>}
+                          {over && (
+                            <span className="ml-2 font-semibold text-red-600">
+                              Over by {formatUGX(row.spent - budgetAmount, activeCurrency)}
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                      {row.budget && (
+                        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-cream-200">
+                          <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{ width: `${Math.max(pct > 0 ? 4 : 0, pct * 100)}%`, backgroundColor: over ? '#DC2626' : '#67875A' }}
+                          />
+                        </div>
+                      )}
+                      <div className="mt-1 flex gap-3">
+                        {row.budget ? (
+                          <>
+                            <button
+                              onClick={() => setBudgetModal({ category: row.category, amount: String(budgetAmount), existingId: row.budget!.id })}
+                              className="text-xs font-medium text-sage-700 hover:text-sage-800"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              onClick={() => deleteBudget(row.budget!)}
+                              className="text-xs font-medium text-red-500 hover:text-red-600"
+                            >
+                              Delete
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            onClick={() => setBudgetModal({ category: row.category, amount: '' })}
+                            className="text-xs font-medium text-sage-700 hover:text-sage-800"
+                          >
+                            Set budget
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
 
           <div className="mb-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5">
           <section className="card mb-5 p-5 lg:mb-0">
@@ -351,6 +467,27 @@ export default function MoneyPage({
         )}
       </Modal>
 
+      <Modal open={budgetModal !== null} onClose={() => setBudgetModal(null)} title="Monthly budget">
+        {budgetModal && user && (
+          <BudgetForm
+            userId={user.id}
+            month={month}
+            currency={activeCurrency}
+            initial={budgetModal}
+            onSaved={() => { setBudgetModal(null); load(); }}
+            onDelete={
+              budgetModal.existingId
+                ? async () => {
+                    const target = budgets.find((b) => b.id === budgetModal.existingId);
+                    setBudgetModal(null);
+                    if (target) await deleteBudget(target);
+                  }
+                : undefined
+            }
+          />
+        )}
+      </Modal>
+
       {reconciling && (
         <ReconcileModal
           account={reconciling}
@@ -444,6 +581,109 @@ function ComparisonRow({ label, current, previous }: { label: string; current: n
         </span>
       )}
     </div>
+  );
+}
+
+function BudgetForm({
+  userId,
+  month,
+  currency,
+  initial,
+  onSaved,
+  onDelete,
+}: {
+  userId: string;
+  month: string;
+  currency: string;
+  initial: { category: string; amount: string; existingId?: string };
+  onSaved: () => void;
+  onDelete?: () => void;
+}) {
+  const [category, setCategory] = useState(initial.category);
+  const [amount, setAmount] = useState(initial.amount);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const amt = Number(amount);
+    if (!category.trim() || !Number.isFinite(amt) || amt <= 0) {
+      setError('Choose a category and enter an amount greater than zero.');
+      setBusy(false);
+      return;
+    }
+    const { error } = await supabase.from('category_budgets').upsert(
+      {
+        user_id: userId,
+        category: category.trim(),
+        month_key: month,
+        amount: amt,
+        currency,
+      },
+      { onConflict: 'user_id,category,month_key,currency' },
+    );
+    setBusy(false);
+    if (error) {
+      setError(
+        /category_budgets|schema cache|42P01|PGRST205/i.test(error.message)
+          ? "Budgets aren't enabled yet — apply migration 20261218120000_category_budgets.sql in Supabase first."
+          : 'Could not save the budget. Please try again.',
+      );
+      return;
+    }
+    onSaved();
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <p className="text-sm text-charcoal-600">
+        Budget for <strong>{monthLabel(month)}</strong> · {currency}
+      </p>
+      <div>
+        <label className="label" htmlFor="bud-category">Category</label>
+        <input
+          id="bud-category"
+          className="input"
+          required
+          disabled={!!initial.existingId}
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          placeholder="Food"
+          list="bud-categories"
+        />
+        <datalist id="bud-categories">
+          {EXPENSE_CATEGORIES.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+      </div>
+      <div>
+        <label className="label" htmlFor="bud-amount">Monthly limit ({currency})</label>
+        <input
+          id="bud-amount"
+          className="input tabular"
+          type="number"
+          step="0.01"
+          min="0"
+          required
+          autoFocus
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          placeholder="0"
+        />
+      </div>
+      {error && <p className="rounded-xl border border-red-100 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
+      <button type="submit" className="btn-primary w-full" disabled={busy}>
+        {busy ? 'Saving…' : 'Save budget'}
+      </button>
+      {initial.existingId && onDelete && (
+        <button type="button" onClick={onDelete} className="w-full text-center text-sm font-medium text-red-500 hover:text-red-600">
+          Delete budget
+        </button>
+      )}
+    </form>
   );
 }
 

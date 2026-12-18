@@ -119,6 +119,17 @@ export interface AccountWithBalance extends FinancialAccount {
   transactionCount: number;
 }
 
+export interface CategoryBudget {
+  id: string;
+  user_id: string;
+  category: string;
+  month_key: string; // 'yyyy-mm'
+  amount: number;
+  currency: string;
+  created_at: string;
+  updated_at?: string;
+}
+
 export interface AccountDeletionRequest {
   id: string;
   user_id: string;
