@@ -124,7 +124,7 @@ async function sbFetch(e: Env, path: string, init: RequestInit = {}): Promise<{ 
 }
 
 async function sendWhatsApp(e: Env, toPhoneDigits: string, body: string): Promise<void> {
-  await fetch(`https://graph.facebook.com/v21.0/${e.phoneNumberId}/messages`, {
+  await fetch(`https://graph.facebook.com/v25.0/${e.phoneNumberId}/messages`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${e.accessToken}`,
