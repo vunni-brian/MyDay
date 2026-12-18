@@ -29,14 +29,13 @@ all checks green, awaiting maintainer merge.
 
 ## Phase 2 — nested mail DNS records (after Phase 1 merges)
 
-Add domain **`mail.myday.is-a.dev`** in Brevo (Senders & IP → Domains)
-and copy its **exact** record values from the wizard — the DKIM CNAME
-targets and the `brevo-code` TXT in this folder are predictions based on
-Brevo's naming pattern and must be confirmed against the wizard:
+Add domain **`mail.myday.is-a.dev`** in Brevo (Senders & IP → Domains).
+Its wizard values (confirmed by the account owner) are already filled
+into the files in this folder:
 
-| File in this folder | Record | Expected value (verify in Brevo) |
+| File in this folder | Record | Value |
 |---|---|---|
-| `mail.myday.json` | TXT (root of mail subdomain) | `brevo-code:<value from wizard>` |
+| `mail.myday.json` | TXT (root of mail subdomain) | `brevo-code:efd32df0bb777b92a969fc079a376b57` |
 | `brevo1._domainkey.mail.myday.json` | CNAME `brevo1._domainkey.mail` | `b1.mail-myday-is-a-dev.dkim.brevo.com` |
 | `brevo2._domainkey.mail.myday.json` | CNAME `brevo2._domainkey.mail` | `b2.mail-myday-is-a-dev.dkim.brevo.com` |
 | `_dmarc.mail.myday.json` | TXT `_dmarc.mail` | `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com` |
