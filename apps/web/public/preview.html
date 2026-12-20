@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>MyDay Preview — Screens, Features &amp; Live App</title>
   <meta name="description" content="Public, no-login preview of MyDay: core app screens with screenshots, feature overview, tech stack, and links to the live app and open-source code." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MyDay" />
+  <meta property="og:title" content="MyDay Preview — Your life, organised in one place" />
+  <meta property="og:description" content="Daily planner, money tracker, journal, habits and goals in one calm app. See the screens, features and source code — no account needed." />
+  <meta property="og:url" content="https://my-day-nine-lake.vercel.app/preview" />
+  <meta property="og:image" content="https://my-day-nine-lake.vercel.app/logo-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="MyDay Preview — Your life, organised in one place" />
+  <meta name="twitter:description" content="Daily planner, money tracker, journal, habits and goals in one calm app. No account needed to preview." />
+  <meta name="twitter:image" content="https://my-day-nine-lake.vercel.app/logo-512.png" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="/logo-192.png" />
   <meta name="theme-color" content="#4F6B45" />
@@ -51,6 +61,9 @@
     figure.screenshot h3{margin:0;font-size:15px}
     figure.screenshot p{margin:6px 0 0;font-size:13px;color:var(--muted)}
     .figlink{float:right;font-size:13px;font-weight:600;text-decoration:none}
+    .badge{display:inline-block;margin-left:8px;vertical-align:middle;background:#F1EEE4;color:#5A5750;
+      border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;
+      letter-spacing:.04em;text-transform:uppercase}
     .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin-top:24px}
     .panel ul{margin:12px 0 0;padding-left:20px;color:var(--muted);font-size:15px}
     .panel li{margin:7px 0}
@@ -104,7 +117,7 @@
         <p>Overdue tasks become “carried over” with one-tap reschedule — progress, never guilt.</p>
       </article>
       <article class="feat">
-        <div class="glyph" aria-hidden="true">₿</div>
+        <div class="glyph" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4F6B45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></div>
         <h3>Money awareness</h3>
         <p>Monthly balance gauge, category budgets and spending analytics per currency — no conversion faking.</p>
       </article>
@@ -126,12 +139,12 @@
     </section>
 
     <h2 id="screens">The core screens</h2>
-    <p class="sub">Screenshots of the sign-in screen and the wireframe previews for each core screen — open any wireframe full-size for detail.</p>
+    <p class="sub">One real screenshot (sign-in, badged “Live app”) plus grayscale wireframe previews of each core screen — the signed-in app sits behind your account, so these show the layouts without exposing anyone’s data. Open any wireframe full-size for detail.</p>
     <section class="grid cols3" aria-label="App screens">
       <figure class="screenshot">
         <img src="/preview-shots/login.png" alt="MyDay sign-in screen with email, password, forgot-password link and Continue with Google button" loading="lazy" />
         <figcaption>
-          <h3>Sign in</h3>
+          <h3>Sign in<span class="badge">Live app</span></h3>
           <p>Email + password, Google sign-in, create-account and password-reset flows — one account everywhere.</p>
         </figcaption>
       </figure>
@@ -139,7 +152,7 @@
         <img src="/preview-shots/today.png" alt="Today dashboard wireframe: priorities, tasks due today, activities, money snapshot, upcoming and journal" loading="lazy" />
         <figcaption>
           <a class="figlink" href="/wireframes/today.html">Open full-size</a>
-          <h3>Today dashboard</h3>
+          <h3>Today dashboard<span class="badge">Wireframe</span></h3>
           <p>Priorities, tasks, activities timeline, money snapshot, journal and reflection — all on one calm screen.</p>
         </figcaption>
       </figure>
@@ -147,7 +160,7 @@
         <img src="/preview-shots/plan.png" alt="Plan tasks wireframe with Today, Upcoming, All and Completed views" loading="lazy" />
         <figcaption>
           <a class="figlink" href="/wireframes/tasks.html">Open full-size</a>
-          <h3>Plan (tasks)</h3>
+          <h3>Plan (tasks)<span class="badge">Wireframe</span></h3>
           <p>Today / Upcoming / All / Completed with carried-over tasks you can reschedule kindly, never shame.</p>
         </figcaption>
       </figure>
@@ -155,7 +168,7 @@
         <img src="/preview-shots/quick-add.png" alt="Quick add bottom sheet with expense amount field" loading="lazy" />
         <figcaption>
           <a class="figlink" href="/wireframes/quick-add.html">Open full-size</a>
-          <h3>Quick add</h3>
+          <h3>Quick add<span class="badge">Wireframe</span></h3>
           <p>One tap from anywhere: expense by default with the amount focused — a few seconds, done.</p>
         </figcaption>
       </figure>
@@ -163,7 +176,7 @@
         <img src="/preview-shots/money.png" alt="Money overview wireframe with income, expenses, net and category spending" loading="lazy" />
         <figcaption>
           <a class="figlink" href="/wireframes/money-overview.html">Open full-size</a>
-          <h3>Money overview</h3>
+          <h3>Money overview<span class="badge">Wireframe</span></h3>
           <p>Income, expenses and net for the month, category spending bars and month-over-month comparison.</p>
         </figcaption>
       </figure>
@@ -171,7 +184,7 @@
         <img src="/preview-shots/add-transaction.png" alt="Add transaction form wireframe with expense, income and transfer" loading="lazy" />
         <figcaption>
           <a class="figlink" href="/wireframes/add-transaction.html">Open full-size</a>
-          <h3>Add transaction</h3>
+          <h3>Add transaction<span class="badge">Wireframe</span></h3>
           <p>Expense, income and transfers (labelled as neither income nor expense), with account, category and note.</p>
         </figcaption>
       </figure>
@@ -179,7 +192,7 @@
         <img src="/preview-shots/journal.png" alt="Journal editor wireframe with free-writing area and saved status" loading="lazy" />
         <figcaption>
           <a class="figlink" href="/wireframes/journal.html">Open full-size</a>
-          <h3>Journal</h3>
+          <h3>Journal<span class="badge">Wireframe</span></h3>
           <p>Free-writing first, autosaves on-device and syncs — guided sections stay optional and collapsed.</p>
         </figcaption>
       </figure>
