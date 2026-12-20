@@ -13,7 +13,10 @@ the denial explicitly notes a **nested** subdomain may be used for
 practically anything. So the compliant free structure is:
 
 - **Root `myday.is-a.dev`** = the MyDay project website (URL record →
-  the deployed app at `https://my-day-nine-lake.vercel.app`)
+  the public, no-login preview at
+  `https://my-day-nine-lake.vercel.app/preview` — the main app path is
+  login-gated, which is why the first root PR (#66351) was denied on
+  2026-12-20; the preview shows the screens without an account)
 - **Nested `mail.myday.is-a.dev`** = the mail domain (Brevo DNS records)
 
 Resend rejects public-suffix domains, so SMTP is **Brevo** (free tier,
@@ -21,11 +24,13 @@ Resend rejects public-suffix domains, so SMTP is **Brevo** (free tier,
 
 ## Phase 1 — register the root website subdomain
 
-Status: PR open in is-a-dev/register (`Register myday.is-a.dev`),
-all checks green, awaiting maintainer merge.
+Status: PR open in is-a-dev/register (`Register myday.is-a.dev`,
+#66807), all checks green, awaiting maintainer merge. (Earlier attempt
+#66351 pointed at the login-gated app root and was denied; #66807 points
+at the public `/preview` page instead.)
 
 - File: `domains/myday.json` (owner `vunni-brian`,
-  `URL` → `https://my-day-nine-lake.vercel.app`)
+  `URL` → `https://my-day-nine-lake.vercel.app/preview`)
 
 ## Phase 2 — nested mail DNS records (after Phase 1 merges)
 
