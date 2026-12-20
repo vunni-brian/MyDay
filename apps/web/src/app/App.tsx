@@ -4,6 +4,7 @@ import AppShell from '@/app/layouts/AppShell';
 import type { TransactionFormKind } from '@/features/finance/TransactionForm';
 import AuthScreen from '@/app/AuthScreen';
 import ResetPasswordScreen from '@/app/ResetPasswordScreen';
+import PreviewPage from '@/features/preview/PreviewPage';
 import { supabase } from '@/services/supabase';
 import { flushQueue } from '@/lib/offline';
 import TodayPage from '@/features/dashboard/TodayPage';
@@ -58,6 +59,13 @@ function Root() {
       window.removeEventListener('online', flush);
     };
   }, [session]);
+
+  // Public preview (no auth) — checked before the session gate so anyone
+  // can view the project demo at /preview without signing in.
+  const isPreviewPath =
+    typeof window !== 'undefined' && window.location.pathname.replace(/\/$/, '') === '/preview';
+
+  if (isPreviewPath) return <PreviewPage />;
 
   if (loading) return <Splash />;
 
