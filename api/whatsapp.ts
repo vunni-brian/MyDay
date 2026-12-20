@@ -102,6 +102,25 @@ function sha256Hex(value: string): string {
   return createHash('sha256').update(value).digest('hex');
 }
 
+/**
+ * Meta may redeliver the same webhook. Dedupe by message id using a
+ * per-instance in-memory set (best-effort across serverless instances;
+ * entries expire after 10 minutes). Message ids are globally unique.
+ */
+const seenMessageIds = new Map<string, number>();
+const SEEN_TTL_MS = 10 * 60 * 1000;
+
+export function isDuplicateMessage(id: string | undefined): boolean {
+  if (!id) return false;
+  const now = Date.now();
+  for (const [key, ts] of seenMessageIds) {
+    if (now - ts > SEEN_TTL_MS) seenMessageIds.delete(key);
+  }
+  if (seenMessageIds.has(id)) return true;
+  seenMessageIds.set(id, now);
+  return false;
+}
+
 async function sbFetch(e: Env, path: string, init: RequestInit = {}): Promise<{ ok: boolean; data: unknown }> {
   const res = await fetch(`${e.supabaseUrl}/rest/v1/${path}`, {
     ...init,
@@ -233,7 +252,7 @@ interface WhatsAppWebhookPayload {
   entry?: {
     changes?: {
       value?: {
-        messages?: { type?: string; from?: string; text?: { body?: string } }[];
+        messages?: { id?: string; type?: string; from?: string; text?: { body?: string } }[];
       };
     }[];
   }[];
@@ -303,6 +322,7 @@ export default async function handler(req: WebhookRequestLike, res: WebhookRespo
       const messages = change?.value?.messages ?? [];
       for (const msg of messages) {
         if (msg?.type !== 'text' || !msg.from || !msg.text?.body) continue;
+        if (isDuplicateMessage(msg.id)) continue;
         try {
           const reply = await handleMessage(e, String(msg.from), String(msg.text.body));
           await sendWhatsApp(e, String(msg.from), reply);

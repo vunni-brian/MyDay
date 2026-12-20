@@ -66,13 +66,37 @@ describe('flushQueue', () => {
     enqueue('journal_entries', { entry_date: '2026-12-12', title: '', content: 'hi' });
     const queuedId = readQueue()[0].payload.id;
 
-    upsert.mockResolvedValueOnce({ error: { message: 'Failed to fetch' } });
-    expect(await flushQueue()).toBe(0);
+    const noSleep = async () => undefined;
+    upsert.mockResolvedValue({ error: { message: 'Failed to fetch' } });
+    expect(await flushQueue({ maxAttempts: 1, sleep: noSleep })).toBe(0);
     expect(readQueue()).toHaveLength(1);
 
-    expect(await flushQueue()).toBe(1);
-    const retriedPayload = upsert.mock.calls[1][0];
+    upsert.mockResolvedValue({ error: null });
+    expect(await flushQueue({ maxAttempts: 1, sleep: noSleep })).toBe(1);
+    const retriedPayload = upsert.mock.calls[upsert.mock.calls.length - 1][0];
     expect(retriedPayload.id).toBe(queuedId);
+    expect(readQueue()).toEqual([]);
+  });
+
+  it('retries with exponential backoff within one flush', async () => {
+    enqueue('tasks', { title: 'Retry me' });
+    const sleeps: number[] = [];
+    const sleep = async (ms: number) => {
+      sleeps.push(ms);
+    };
+
+    upsert
+      .mockResolvedValueOnce({ error: { message: 'Failed to fetch' } })
+      .mockResolvedValueOnce({ error: { message: 'Failed to fetch' } })
+      .mockResolvedValueOnce({ error: null });
+
+    expect(await flushQueue({ maxAttempts: 3, baseDelayMs: 100, sleep })).toBe(1);
+    expect(upsert).toHaveBeenCalledTimes(3);
+    expect(sleeps).toHaveLength(2);
+    expect(sleeps[0]).toBeGreaterThanOrEqual(100);
+    expect(sleeps[0]).toBeLessThanOrEqual(125);
+    expect(sleeps[1]).toBeGreaterThanOrEqual(200);
+    expect(sleeps[1]).toBeLessThanOrEqual(250);
     expect(readQueue()).toEqual([]);
   });
 });

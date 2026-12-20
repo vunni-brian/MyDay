@@ -60,11 +60,28 @@ export function queueSize(): number {
   return readQueue().length;
 }
 
+export interface FlushOptions {
+  /** Per-entry retry attempts before giving up for this flush. Default 3. */
+  maxAttempts?: number;
+  /** Base backoff delay in ms; doubles each attempt (with jitter). Default 500. */
+  baseDelayMs?: number;
+  /** Injectable sleep for tests. */
+  sleep?: (ms: number) => Promise<void>;
+}
+
+const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 /**
- * Flushes queued entries in order. Entries that fail stay queued for the
- * next attempt. Returns how many entries were synced.
+ * Flushes queued entries in order with per-entry exponential backoff
+ * (500ms → 1s → 2s …, capped, jittered) so a flaky connection doesn't
+ * hammer the server. Entries that still fail stay queued for the next
+ * flush (sign-in / reconnect). Returns how many entries were synced.
  */
-export async function flushQueue(): Promise<number> {
+export async function flushQueue(options: FlushOptions = {}): Promise<number> {
+  const maxAttempts = options.maxAttempts ?? 3;
+  const baseDelayMs = options.baseDelayMs ?? 500;
+  const sleep = options.sleep ?? defaultSleep;
+
   const queue = readQueue();
   if (queue.length === 0) return 0;
 
@@ -72,15 +89,24 @@ export async function flushQueue(): Promise<number> {
   let synced = 0;
 
   for (const entry of queue) {
-    try {
-      const { error } = await supabase.from(entry.table).upsert(entry.payload, {
-        onConflict: 'id',
-      });
-      if (error) throw error;
-      synced += 1;
-    } catch {
-      remaining.push(entry);
+    let done = false;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      try {
+        const { error } = await supabase.from(entry.table).upsert(entry.payload, {
+          onConflict: 'id',
+        });
+        if (error) throw error;
+        done = true;
+        break;
+      } catch {
+        if (attempt < maxAttempts) {
+          const capped = Math.min(baseDelayMs * 2 ** (attempt - 1), 8000);
+          await sleep(capped + Math.random() * capped * 0.25);
+        }
+      }
     }
+    if (done) synced += 1;
+    else remaining.push(entry);
   }
 
   writeQueue(remaining);

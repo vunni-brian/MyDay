@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { parseMessage, verifyWhatsAppSignature } from './whatsapp';
+import { isDuplicateMessage, parseMessage, verifyWhatsAppSignature } from './whatsapp';
 
 describe('parseMessage', () => {
   it('parses expenses with comma amounts and categories', () => {
@@ -22,6 +22,15 @@ describe('parseMessage', () => {
   it('falls back to journal for free text and strips the journal prefix', () => {
     expect(parseMessage('Today felt calm and focused')).toEqual({ kind: 'journal', content: 'Today felt calm and focused' });
     expect(parseMessage('journal Grateful for the rain')).toEqual({ kind: 'journal', content: 'Grateful for the rain' });
+  });
+});
+
+describe('isDuplicateMessage', () => {
+  it('deduplicates repeated Meta message ids', () => {
+    expect(isDuplicateMessage('wamid.test-1')).toBe(false);
+    expect(isDuplicateMessage('wamid.test-1')).toBe(true);
+    expect(isDuplicateMessage('wamid.test-2')).toBe(false);
+    expect(isDuplicateMessage(undefined)).toBe(false);
   });
 });
 
