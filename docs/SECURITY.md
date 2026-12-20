@@ -30,6 +30,32 @@
   Production database credentials must differ from the development defaults in
   `docker-compose.yml`.
 
+## Reliability controls
+
+- Offline writes carry stable client-generated UUIDs and flush with
+  capped exponential backoff, so reconnect retries cannot duplicate rows.
+- The WhatsApp webhook verifies Meta's HMAC signature and ignores
+  repeated Meta message IDs within a serverless instance for 10 minutes.
+  This is best-effort across instances; database-level idempotency would
+  be stronger if WhatsApp becomes a primary production channel.
+
+## Dashboard checks for the project owner
+
+These require access to the Supabase/Vercel/Google account that owns the
+project and cannot be completed from the repository:
+
+1. Run Supabase **Security Advisor** and resolve RLS-disabled or
+   always-true policy findings.
+2. Confirm every user-data table has owner-scoped policies and no policy
+   grants access to `anon`.
+3. Review **Database → Backups** against the current Supabase plan;
+   free-tier downloadable point-in-time backups may not be included.
+4. Confirm Authentication URL Configuration contains only the intended
+   production and localhost redirect URLs.
+5. Enable MFA on the GitHub, Vercel, Supabase, and Google accounts.
+6. Revoke any credential that was pasted into chat or another exposed
+   location, then issue replacements only into the destination service.
+
 ## Data handling notes
 
 - Journal text is private to the account. The journal editor drafts to
