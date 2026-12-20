@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MyDay Preview — Screens, Features &amp; Live App</title>
+  <meta name="description" content="Public, no-login preview of MyDay: core app screens with screenshots, feature overview, tech stack, and links to the live app and open-source code." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/logo-192.png" />
+  <meta name="theme-color" content="#4F6B45" />
+  <style>
+    :root{
+      --ink:#2B2B28; --muted:#5A5750; --faint:#8F8F8A;
+      --cream:#F9F7F1; --line:#E5E1D3; --sage:#4F6B45; --sage-soft:#F3F6F2;
+      --card:#FFFFFF; --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--cream);color:var(--ink);
+      font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.55}
+    a{color:var(--sage)}
+    .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+    header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);
+      border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+    .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0}
+    .bar img{height:42px;width:auto}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;
+      font-size:14px;border-radius:12px;padding:10px 16px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+    .btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
+    .hero{padding:56px 0 8px;text-align:center}
+    .kicker{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--sage)}
+    h1{font-size:38px;line-height:1.15;margin:14px auto 0;max-width:760px;letter-spacing:-.01em}
+    .lede{margin:18px auto 0;max-width:720px;font-size:17px;color:var(--muted)}
+    .pills{margin:24px auto 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    .pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;
+      font-size:13px;font-weight:600;color:var(--muted)}
+    h2{font-size:24px;margin:64px 0 6px;letter-spacing:-.01em}
+    .sub{color:var(--muted);max-width:680px;margin:0}
+    .grid{display:grid;gap:20px;margin-top:24px}
+    .cols3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+    .feat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+    .feat h3{margin:10px 0 6px;font-size:16px}
+    .feat p{margin:0;color:var(--muted);font-size:14px}
+    .glyph{width:40px;height:40px;border-radius:12px;background:var(--sage-soft);
+      display:flex;align-items:center;justify-content:center;font-size:19px}
+    figure.screenshot{margin:0;background:var(--card);border:1px solid var(--line);
+      border-radius:var(--radius);overflow:hidden}
+    figure.screenshot img{display:block;width:100%;height:auto;background:#fff}
+    figure.screenshot figcaption{padding:16px 18px;border-top:1px solid var(--line)}
+    figure.screenshot h3{margin:0;font-size:15px}
+    figure.screenshot p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+    .figlink{float:right;font-size:13px;font-weight:600;text-decoration:none}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin-top:24px}
+    .panel ul{margin:12px 0 0;padding-left:20px;color:var(--muted);font-size:15px}
+    .panel li{margin:7px 0}
+    .panel .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .note{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);
+      color:var(--faint);font-size:13px}
+    footer{border-top:1px solid var(--line);margin-top:72px;padding:24px 0 40px;
+      text-align:center;color:var(--faint);font-size:13px}
+    @media (max-width:640px){ h1{font-size:30px} .hero{padding-top:36px} }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <img src="/logo.png" alt="MyDay logo" />
+      <nav class="actions" aria-label="Preview actions">
+        <a class="btn" href="https://github.com/vunni-brian/MyDay" rel="noreferrer">Source code</a>
+        <a class="btn primary" href="/">Open the app →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="kicker">Open-source personal life-management app</p>
+      <h1>Your day, money and progress — understood together.</h1>
+      <p class="lede">
+        MyDay is a responsive web app (React + TypeScript + Tailwind, Supabase backend) that
+        combines a daily planner with finance and personal growth in one calm interface.
+        This page is a public preview — no account needed. The full app is one click away above.
+      </p>
+      <div class="pills">
+        <span class="pill">React + Vite + TypeScript</span>
+        <span class="pill">Supabase (Postgres + Auth + RLS)</span>
+        <span class="pill">Responsive PWA · offline-capable</span>
+        <span class="pill">Google + email sign-in</span>
+      </div>
+    </section>
+
+    <h2 id="features">What MyDay does</h2>
+    <p class="sub">One account across phone, tablet and desktop — the same calm identity, adapted to each screen size.</p>
+    <section class="grid cols3" aria-label="Features">
+      <article class="feat">
+        <div class="glyph" aria-hidden="true">☀️</div>
+        <h3>Daily timeline</h3>
+        <p>Activities on a vertical timeline with completion circles — planned vs done at a glance.</p>
+      </article>
+      <article class="feat">
+        <div class="glyph" aria-hidden="true">✓</div>
+        <h3>Kind task planning</h3>
+        <p>Overdue tasks become “carried over” with one-tap reschedule — progress, never guilt.</p>
+      </article>
+      <article class="feat">
+        <div class="glyph" aria-hidden="true">₿</div>
+        <h3>Money awareness</h3>
+        <p>Monthly balance gauge, category budgets and spending analytics per currency — no conversion faking.</p>
+      </article>
+      <article class="feat">
+        <div class="glyph" aria-hidden="true">↗</div>
+        <h3>Growth hub</h3>
+        <p>Goals with milestones, habit streaks and completion analytics, plus life reports.</p>
+      </article>
+      <article class="feat">
+        <div class="glyph" aria-hidden="true">✎</div>
+        <h3>Private journal</h3>
+        <p>Daily entries with mood and guided sections; drafts save locally first, then sync — never silently lost.</p>
+      </article>
+      <article class="feat">
+        <div class="glyph" aria-hidden="true">☾</div>
+        <h3>Evening reflection</h3>
+        <p>A gentle prompt after hours that links straight into your journal.</p>
+      </article>
+    </section>
+
+    <h2 id="screens">The core screens</h2>
+    <p class="sub">Screenshots of the sign-in screen and the wireframe previews for each core screen — open any wireframe full-size for detail.</p>
+    <section class="grid cols3" aria-label="App screens">
+      <figure class="screenshot">
+        <img src="/preview-shots/login.png" alt="MyDay sign-in screen with email, password, forgot-password link and Continue with Google button" loading="lazy" />
+        <figcaption>
+          <h3>Sign in</h3>
+          <p>Email + password, Google sign-in, create-account and password-reset flows — one account everywhere.</p>
+        </figcaption>
+      </figure>
+      <figure class="screenshot">
+        <img src="/preview-shots/today.png" alt="Today dashboard wireframe: priorities, tasks due today, activities, money snapshot, upcoming and journal" loading="lazy" />
+        <figcaption>
+          <a class="figlink" href="/wireframes/today.html">Open full-size</a>
+          <h3>Today dashboard</h3>
+          <p>Priorities, tasks, activities timeline, money snapshot, journal and reflection — all on one calm screen.</p>
+        </figcaption>
+      </figure>
+      <figure class="screenshot">
+        <img src="/preview-shots/plan.png" alt="Plan tasks wireframe with Today, Upcoming, All and Completed views" loading="lazy" />
+        <figcaption>
+          <a class="figlink" href="/wireframes/tasks.html">Open full-size</a>
+          <h3>Plan (tasks)</h3>
+          <p>Today / Upcoming / All / Completed with carried-over tasks you can reschedule kindly, never shame.</p>
+        </figcaption>
+      </figure>
+      <figure class="screenshot">
+        <img src="/preview-shots/quick-add.png" alt="Quick add bottom sheet with expense amount field" loading="lazy" />
+        <figcaption>
+          <a class="figlink" href="/wireframes/quick-add.html">Open full-size</a>
+          <h3>Quick add</h3>
+          <p>One tap from anywhere: expense by default with the amount focused — a few seconds, done.</p>
+        </figcaption>
+      </figure>
+      <figure class="screenshot">
+        <img src="/preview-shots/money.png" alt="Money overview wireframe with income, expenses, net and category spending" loading="lazy" />
+        <figcaption>
+          <a class="figlink" href="/wireframes/money-overview.html">Open full-size</a>
+          <h3>Money overview</h3>
+          <p>Income, expenses and net for the month, category spending bars and month-over-month comparison.</p>
+        </figcaption>
+      </figure>
+      <figure class="screenshot">
+        <img src="/preview-shots/add-transaction.png" alt="Add transaction form wireframe with expense, income and transfer" loading="lazy" />
+        <figcaption>
+          <a class="figlink" href="/wireframes/add-transaction.html">Open full-size</a>
+          <h3>Add transaction</h3>
+          <p>Expense, income and transfers (labelled as neither income nor expense), with account, category and note.</p>
+        </figcaption>
+      </figure>
+      <figure class="screenshot">
+        <img src="/preview-shots/journal.png" alt="Journal editor wireframe with free-writing area and saved status" loading="lazy" />
+        <figcaption>
+          <a class="figlink" href="/wireframes/journal.html">Open full-size</a>
+          <h3>Journal</h3>
+          <p>Free-writing first, autosaves on-device and syncs — guided sections stay optional and collapsed.</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="panel" aria-label="Build details">
+      <h2 style="margin-top:0">How it’s built</h2>
+      <ul>
+        <li>Feature-based React app (dashboard, activities, finance, tasks, journal, goals, habits, reports, settings)</li>
+        <li>Supabase Postgres with per-user Row Level Security; email + Google OAuth</li>
+        <li>Responsive by breakpoint: bottom tabs on mobile, icon rail on tablets, full sidebar + multi-column grids on desktop</li>
+        <li>Installable PWA with service-worker shell caching and an offline write queue (Quick-add works offline, syncs on reconnect)</li>
+        <li>WhatsApp input prototype (Meta Cloud API webhook) for logging expenses/tasks from chat</li>
+      </ul>
+      <div class="row">
+        <a class="btn primary" href="https://github.com/vunni-brian/MyDay" rel="noreferrer">View source on GitHub →</a>
+        <a class="btn" href="/">Try the live app</a>
+      </div>
+      <p class="note">Built as an open-source project · Non-commercial · Your data stays private to your account</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">MyDay · Today · Plan · Money · Journal · Growth</div>
+  </footer>
+</body>
+</html>
