@@ -3,7 +3,7 @@ import { useAuth } from '@/app/providers/AuthProvider';
 import { supabase } from '@/services/supabase';
 import type { AccountDeletionRequest } from '@/types';
 import { formatDate } from '@/lib/format';
-import { Loader2, MessageCircle, Moon, ShieldAlert, Sun } from 'lucide-react';
+import { CalendarDays, Check, Copy, Loader2, MessageCircle, Moon, RefreshCw, ShieldAlert, Sun } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 import ExportData from '@/features/settings/ExportData';
 
@@ -100,9 +100,140 @@ export default function SettingsPage() {
         </p>
       </section>
 
+      <CalendarFeedSection />
       <ExportData />
       </div>
     </div>
+  );
+}
+
+function newCalendarToken(): string {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function CalendarFeedSection() {
+  const { user, settings, refreshProfile } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmingRegenerate, setConfirmingRegenerate] = useState(false);
+
+  const token = settings?.calendar_feed_token ?? null;
+  const feedUrl = token ? `${window.location.origin}/api/calendar.ics?token=${token}` : null;
+
+  async function saveToken(newToken: string) {
+    if (!user) return;
+    setBusy(true);
+    setError(null);
+    setCopied(false);
+    const { error } = await supabase
+      .from('user_settings')
+      .update({ calendar_feed_token: newToken })
+      .eq('id', user.id);
+    setBusy(false);
+    if (error) {
+      setError(
+        /calendar_feed_token|schema cache|42P01|PGRST205/i.test(error.message)
+          ? "Calendar feeds aren't enabled yet — apply migration 20261222130000_calendar_feed_tokens.sql in Supabase first."
+          : error.message,
+      );
+      return;
+    }
+    setConfirmingRegenerate(false);
+    await refreshProfile();
+  }
+
+  async function copyFeedUrl() {
+    if (!feedUrl) return;
+    try {
+      await navigator.clipboard.writeText(feedUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError('Could not copy automatically — select the link and copy it manually.');
+    }
+  }
+
+  return (
+    <section className="card p-5">
+      <h3 className="flex items-center gap-1.5 text-sm font-semibold text-charcoal-900">
+        <CalendarDays className="h-4 w-4 text-sage-600" /> Live calendar link
+      </h3>
+      <p className="mt-2 text-sm leading-relaxed text-charcoal-600">
+        Subscribe in Google Calendar, Apple Calendar or Outlook and every MyDay event stays in sync automatically.
+      </p>
+
+      {feedUrl ? (
+        <>
+          <div className="mt-4 flex gap-2">
+            <input
+              className="input min-w-0 flex-1 font-mono text-xs"
+              readOnly
+              value={feedUrl}
+              aria-label="Calendar feed URL"
+              onFocus={(e) => e.currentTarget.select()}
+            />
+            <button type="button" onClick={copyFeedUrl} className="btn-secondary shrink-0 px-3 text-xs" disabled={busy}>
+              {copied ? <Check className="h-4 w-4 text-sage-600" /> : <Copy className="h-4 w-4" />}
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+          <p className="mt-2 rounded-xl bg-amber-50 border border-amber-100 px-3.5 py-2.5 text-xs leading-relaxed text-amber-800">
+            Anyone with this link can read your calendar events. Keep it private — regenerate below to revoke it.
+          </p>
+          {confirmingRegenerate ? (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="text-xs text-charcoal-600">Replace the link everywhere it was added?</span>
+              <button
+                type="button"
+                onClick={() => void saveToken(newCalendarToken())}
+                disabled={busy}
+                className="rounded-xl bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+              >
+                {busy && <Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin" />}
+                Yes, generate a new link
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmingRegenerate(false)}
+                disabled={busy}
+                className="text-xs font-medium text-charcoal-600 hover:text-charcoal-900"
+              >
+                Keep current link
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmingRegenerate(true)}
+              disabled={busy}
+              className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-red-500 hover:text-red-600"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Regenerate link (revokes the old one)
+            </button>
+          )}
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            onClick={() => void saveToken(newCalendarToken())}
+            disabled={busy || !user}
+            className="btn-primary mt-4"
+          >
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+            Create live calendar link
+          </button>
+          <p className="mt-2 text-xs text-charcoal-400">
+            Anyone with the link can read your events — only share it with calendar apps you trust.
+          </p>
+        </>
+      )}
+
+      {error && <p className="mt-3 rounded-xl border border-red-100 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
+    </section>
   );
 }
 

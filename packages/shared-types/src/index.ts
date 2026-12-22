@@ -14,6 +14,7 @@ export interface UserSettings {
   id: string;
   currency: string;
   timezone: string;
+  calendar_feed_token?: string | null;
 }
 
 export interface Activity {
