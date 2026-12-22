@@ -3,8 +3,27 @@ import { supabase } from '@/services/supabase';
 import { useAuth } from '@/app/providers/AuthProvider';
 import type { CalendarEvent } from '@/types';
 import { todayISO } from '@/lib/format';
-import { EmptyState, Modal, PageLoader } from '@/components/ui';
-import { CalendarDays, Plus, ChevronLeft, ChevronRight, Trash2, Clock } from 'lucide-react';
+import { EmptyState, Modal, PageLoader, SegTabs } from '@/components/ui';
+import { CalendarDays, Plus, ChevronLeft, ChevronRight, Trash2, Clock, ExternalLink } from 'lucide-react';
+
+type CalendarSource = 'myday' | 'google';
+
+function googleEmbedSrc(): string {
+  const params = new URLSearchParams({
+    mode: 'MONTH',
+    showTitle: '0',
+    showNav: '1',
+    showDate: '1',
+    showPrint: '0',
+    showTabs: '0',
+    showCalendars: '0',
+    showTz: '1',
+    wkst: '2',
+    hl: 'en',
+    ctz: 'Africa/Kampala',
+  });
+  return `https://calendar.google.com/calendar/embed?${params.toString()}`;
+}
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -17,6 +36,7 @@ export default function CalendarPage() {
   });
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [source, setSource] = useState<CalendarSource>('myday');
 
   useEffect(() => {
     if (!user) return;
@@ -76,6 +96,42 @@ export default function CalendarPage() {
 
   return (
     <div className="animate-fade-up">
+      <div className="mb-4">
+        <SegTabs
+          ariaLabel="Calendar source"
+          value={source}
+          onChange={setSource}
+          options={[
+            { value: 'myday', label: 'MyDay' },
+            { value: 'google', label: 'Google Calendar' },
+          ]}
+        />
+      </div>
+
+      {source === 'google' ? (
+        <section className="card overflow-hidden p-0" aria-label="Google Calendar">
+          <iframe
+            title="Google Calendar"
+            src={googleEmbedSrc()}
+            className="block h-[640px] w-full border-0"
+            loading="lazy"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-cream-200 px-4 py-3">
+            <p className="text-xs text-charcoal-500">
+              Embedded Google Calendar (Africa/Kampala). Sign-in happens inside Google — MyDay can&apos;t see your Google events or credentials.
+            </p>
+            <a
+              href="https://calendar.google.com/calendar/u/0/r"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-sage-700 hover:text-sage-800"
+            >
+              Open in Google Calendar <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        </section>
+      ) : (
+        <>
       <div className="card mb-4 flex items-center justify-between px-4 py-3">
         <button onClick={() => shiftMonth(-1)} className="rounded-lg p-2 text-charcoal-400 hover:bg-cream-100 hover:text-charcoal-800">
           <ChevronLeft className="h-5 w-5" />
@@ -172,6 +228,8 @@ export default function CalendarPage() {
       )}
 
       <EventModal open={modalOpen} defaultDate={selectedDate ?? today} onClose={() => { setModalOpen(false); load(); }} />
+        </>
+      )}
     </div>
   );
 }
