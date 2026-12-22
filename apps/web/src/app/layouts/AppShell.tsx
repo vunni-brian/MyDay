@@ -81,7 +81,7 @@ export default function AppShell({
       onClick={() => onNavigate(item.key)}
       title={item.label}
       aria-current={active ? 'page' : undefined}
-      className={`flex w-full items-center justify-center gap-3 px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150 lg:justify-start ${
+      className={`flex w-full items-center justify-center gap-3 px-3 py-2 text-sm font-semibold transition-colors duration-150 lg:justify-start ${
         active
           ? 'bg-primary text-primary-foreground shadow-[4px_4px_0_0_rgb(var(--offset))]'
           : 'text-charcoal-600 hover:bg-cream-200 hover:text-charcoal-900'
@@ -98,7 +98,7 @@ export default function AppShell({
       title={dark ? 'Switch to light theme' : 'Switch to dark theme'}
       aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
       aria-pressed={dark}
-      className="flex w-full items-center justify-center gap-3 px-3.5 py-2.5 text-sm font-semibold text-charcoal-600 transition-colors duration-150 hover:bg-cream-200 hover:text-charcoal-900 lg:justify-start"
+      className="flex w-full items-center justify-center gap-3 px-3 py-2 text-sm font-semibold text-charcoal-600 transition-colors duration-150 hover:bg-cream-200 hover:text-charcoal-900 lg:justify-start"
     >
       {dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
       {labelled && <span className="hidden lg:inline">{dark ? 'Light' : 'Dark'}</span>}
@@ -116,7 +116,7 @@ export default function AppShell({
       {/* Sidebar: icon rail on tablets (md), full labels from lg up.
           Square blocks on the grid canvas; the active item is a black
           block with a hard offset shadow, like the Focus Time widget. */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[76px] flex-col border-r border-line bg-raised/90 px-2 py-6 backdrop-blur-md md:flex lg:w-60 lg:px-4">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[76px] flex-col border-r border-line bg-raised/90 px-2 py-4 backdrop-blur-md md:flex lg:w-52 lg:px-3">
         <button onClick={() => onNavigate('today')} className="flex items-center justify-center px-2 lg:justify-start" aria-label="MyDay home">
           <span className="lg:hidden">
             <Wordmark compact />
@@ -126,21 +126,21 @@ export default function AppShell({
           </span>
         </button>
 
-        <nav className="mt-8 flex flex-col gap-1" aria-label="Primary">
+        <nav className="mt-5 flex flex-col gap-0.5" aria-label="Primary">
           {PRIMARY_ITEMS.filter((i) => i.key !== 'more').map((item) => navButton(item, page === item.key))}
         </nav>
 
-        <div className="mt-8 flex-1 overflow-y-auto">
-          <p className="hidden px-3.5 pb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-charcoal-400 lg:block">More</p>
-          <nav className="flex flex-col gap-1" aria-label="More sections">
+        <div className="mt-5 min-h-0 flex-1 overflow-y-auto pr-1">
+          <p className="hidden px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-charcoal-400 lg:block">More</p>
+          <nav className="flex flex-col gap-0.5" aria-label="More sections">
             {MORE_ITEMS.filter((i) => i.key !== 'settings').map((item) => navButton(item, page === item.key))}
           </nav>
         </div>
 
-        <div className="border-t border-line pt-4">
+        <div className="border-t border-line pt-2">
           {navButton({ key: 'settings', label: 'Settings', icon: <Settings className="h-[18px] w-[18px]" /> }, page === 'settings')}
           {themeButton(true)}
-          <div className="flex items-center justify-center px-3.5 py-2 lg:justify-between">
+          <div className="flex items-center justify-center px-3 py-1.5 lg:justify-between">
             <span className="hidden truncate text-sm font-medium text-charcoal-600 lg:block">{name}</span>
             <button
               onClick={() => signOut()}
@@ -179,7 +179,7 @@ export default function AppShell({
       </header>
 
       {/* Content — primary screens render their own app-bar header (per wireframe) */}
-      <main id="main-content" className="px-4 pb-28 pt-6 md:ml-[76px] md:px-8 md:pb-12 lg:ml-60">
+      <main id="main-content" className="px-4 pb-28 pt-6 md:ml-[76px] md:px-8 md:pb-12 lg:ml-52">
         <div className="mx-auto max-w-6xl">
           {!PRIMARY_KEYS.includes(page) && PAGE_TITLES[page] && (
             <h1 className="mb-6 font-display text-4xl uppercase leading-none tracking-tight text-charcoal-900 md:text-5xl">{PAGE_TITLES[page]}</h1>
