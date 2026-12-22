@@ -143,6 +143,18 @@ describe('flushQueue', () => {
 });
 
 describe('queue cleanup', () => {
+  it('does nothing when the owner is unknown (session still restoring)', () => {
+    enqueue('tasks', { title: 'A task' }, USER_A);
+    localStorage.setItem('myday:offline-queue', JSON.stringify([{ legacy: true }]));
+
+    pruneForeignQueues(null);
+    pruneForeignQueues(undefined);
+    pruneForeignQueues('');
+
+    expect(readQueue(USER_A)).toHaveLength(1);
+    expect(localStorage.getItem('myday:offline-queue')).toBe('[{"legacy":true}]');
+  });
+
   it('prunes foreign partitions when a different user owns the device', () => {
     enqueue('tasks', { title: 'A task' }, USER_A);
     enqueue('tasks', { title: 'B task' }, USER_B);

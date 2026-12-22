@@ -163,8 +163,14 @@ export function clearQueue(): void {
   }
 }
 
-/** Removes only queued entries (and legacy unpartitioned entries) that are not owned by ownerId. */
+/**
+ * Removes queued entries (and legacy unpartitioned entries) that belong
+ * to someone other than ownerId. A null/unknown owner is deliberately a
+ * no-op: during startup the restored session may not be known yet, and
+ * pruning then would delete the signed-in user's pending entries.
+ */
 export function pruneForeignQueues(ownerId: string | null | undefined): void {
+  if (!ownerId) return;
   try {
     const keys: string[] = [];
     for (let i = 0; i < localStorage.length; i += 1) {
@@ -172,7 +178,7 @@ export function pruneForeignQueues(ownerId: string | null | undefined): void {
       if (key === 'myday:offline-queue' || key?.startsWith('myday:offline-queue:')) keys.push(key);
     }
     for (const key of keys) {
-      if (!ownerId || key !== queueKey(ownerId)) localStorage.removeItem(key);
+      if (key !== queueKey(ownerId)) localStorage.removeItem(key);
     }
   } catch {
     // storage unavailable — nothing to prune

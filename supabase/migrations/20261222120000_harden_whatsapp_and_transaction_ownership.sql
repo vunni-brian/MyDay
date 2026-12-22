@@ -62,9 +62,9 @@ TO authenticated WITH CHECK (
   AND EXISTS (
     SELECT 1
     FROM public.financial_accounts fa
-    WHERE fa.id = account_id
+    WHERE fa.id = transactions.account_id
       AND fa.user_id = auth.uid()
-      AND fa.currency = currency
+      AND fa.currency = transactions.currency
   )
 );
 
@@ -76,8 +76,8 @@ WITH CHECK (
   AND EXISTS (
     SELECT 1
     FROM public.financial_accounts fa
-    WHERE fa.id = account_id
+    WHERE fa.id = transactions.account_id
       AND fa.user_id = auth.uid()
-      AND fa.currency = currency
+      AND fa.currency = transactions.currency
   )
 );

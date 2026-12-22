@@ -6,7 +6,7 @@ import AuthScreen from '@/app/AuthScreen';
 import ResetPasswordScreen from '@/app/ResetPasswordScreen';
 import PreviewPage from '@/features/preview/PreviewPage';
 import { supabase } from '@/services/supabase';
-import { flushQueue, pruneForeignQueues } from '@/lib/offline';
+import { flushQueue } from '@/lib/offline';
 import TodayPage from '@/features/dashboard/TodayPage';
 import PlanPage from '@/features/tasks/PlanPage';
 import MoneyPage from '@/features/finance/MoneyPage';
@@ -42,7 +42,6 @@ function Root() {
   // Sync anything queued offline (Quick-add) once signed in and whenever
   // connectivity returns; refresh the visible page if rows landed.
   useEffect(() => {
-    pruneForeignQueues(user?.id);
     if (!session) return;
     let cancelled = false;
     const flush = async () => {
