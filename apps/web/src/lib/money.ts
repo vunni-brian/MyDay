@@ -1,5 +1,7 @@
 import type { Transaction } from '@/types';
 
+export type AccountCurrencySource = { id: string; currency: string };
+
 /**
  * Transfers have no `kind` of their own in the schema (only income/expense),
  * so a transfer is stored as a labelled pair of rows with this category and
@@ -11,6 +13,28 @@ export const TRANSFER_CATEGORY = 'Transfer';
 
 export function isTransfer(tx: Pick<Transaction, 'category'>): boolean {
   return tx.category === TRANSFER_CATEGORY;
+}
+
+/** Resolves a transaction's currency from its account, falling back to the row/default. */
+export function transactionCurrency(
+  tx: Transaction,
+  accountsById: ReadonlyMap<string, AccountCurrencySource>,
+  fallback: string,
+): string {
+  const accountCurrency = accountsById.get(tx.account_id)?.currency?.trim();
+  if (accountCurrency) return accountCurrency;
+  const rowCurrency = tx.currency?.trim();
+  return rowCurrency ? rowCurrency : fallback;
+}
+
+/** Filters to one currency. Amounts in different currencies are never summed together. */
+export function filterByCurrency<T extends Transaction>(
+  rows: T[],
+  accountsById: ReadonlyMap<string, AccountCurrencySource>,
+  currency: string,
+  fallback: string,
+): T[] {
+  return rows.filter((tx) => transactionCurrency(tx, accountsById, fallback) === currency);
 }
 
 /** Compact stat formatting like the wireframes: 12000 -> "12k", 340000 -> "340k". */

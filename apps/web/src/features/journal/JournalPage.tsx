@@ -94,7 +94,8 @@ export default function JournalPage() {
   const activeIdRef = useRef<string | null>(null);
   activeIdRef.current = activeEntry?.id ?? null;
 
-  const draftKey = (entryId: string | null) => `myday:journal:draft:${entryId ?? `new-${today}`}`;
+  const draftKey = (entryId: string | null) =>
+    `myday:journal:draft:${user?.id ?? 'anonymous'}:${entryId ?? `new-${today}`}`;
 
   useEffect(() => {
     if (!user) return;

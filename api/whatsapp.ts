@@ -18,6 +18,7 @@
  *   WHATSAPP_APP_SECRET, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
  */
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { waitUntil } from '@vercel/functions';
 
 type Env = {
   verifyToken?: string;
@@ -312,24 +313,29 @@ export default async function handler(req: WebhookRequestLike, res: WebhookRespo
     return;
   }
 
-  // Always ack Meta fast; process messages then reply (within the 24h window).
+  // Always ack Meta fast; keep processing alive after the response on
+  // Vercel, then save to Supabase and reply within the 24h window.
   res.status(200).json({ received: true });
 
-  const entries = payload?.entry ?? [];
-  for (const entry of entries) {
-    const changes = entry?.changes ?? [];
-    for (const change of changes) {
-      const messages = change?.value?.messages ?? [];
-      for (const msg of messages) {
-        if (msg?.type !== 'text' || !msg.from || !msg.text?.body) continue;
-        if (isDuplicateMessage(msg.id)) continue;
-        try {
-          const reply = await handleMessage(e, String(msg.from), String(msg.text.body));
-          await sendWhatsApp(e, String(msg.from), reply);
-        } catch {
-          await sendWhatsApp(e, String(msg.from), 'Something went wrong saving that — please try again in the app.');
+  waitUntil(
+    (async () => {
+      const entries = payload?.entry ?? [];
+      for (const entry of entries) {
+        const changes = entry?.changes ?? [];
+        for (const change of changes) {
+          const messages = change?.value?.messages ?? [];
+          for (const msg of messages) {
+            if (msg?.type !== 'text' || !msg.from || !msg.text?.body) continue;
+            if (isDuplicateMessage(msg.id)) continue;
+            try {
+              const reply = await handleMessage(e, String(msg.from), String(msg.text.body));
+              await sendWhatsApp(e, String(msg.from), reply);
+            } catch {
+              await sendWhatsApp(e, String(msg.from), 'Something went wrong saving that — please try again in the app.');
+            }
+          }
         }
       }
-    }
-  }
+    })(),
+  );
 }

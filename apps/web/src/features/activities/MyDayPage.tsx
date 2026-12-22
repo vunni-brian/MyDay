@@ -40,7 +40,7 @@ export default function MyDayPage() {
     await updateOrQueue('activities', {
       ...(a as unknown as Record<string, unknown>),
       status: next,
-    });
+    }, user?.id);
   }
 
   async function remove(a: Activity) {

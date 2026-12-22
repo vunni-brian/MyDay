@@ -9,6 +9,7 @@ import {
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/services/supabase';
 import type { Profile, UserSettings } from '@/types';
+import { clearQueue } from '@/lib/offline';
 
 interface AuthContextValue {
   session: Session | null;
@@ -128,11 +129,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    try {
+      await supabase.auth.signOut();
+    } finally {
+      clearQueue();
+    }
   }, []);
 
   const signOutEverywhere = useCallback(async () => {
-    await supabase.auth.signOut({ scope: 'global' });
+    try {
+      await supabase.auth.signOut({ scope: 'global' });
+    } finally {
+      clearQueue();
+    }
   }, []);
 
   return (

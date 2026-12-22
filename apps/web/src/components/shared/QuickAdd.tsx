@@ -27,7 +27,7 @@ export default function QuickAdd({
   onGoToMoney: () => void;
   onOpenFullTransaction: (kind: TransactionFormKind) => void;
 }) {
-  const { settings } = useAuth();
+  const { user, settings } = useAuth();
   const currency = settings?.currency ?? 'UGX';
   const [tab, setTab] = useState<QuickTab>('expense');
   const [accounts, setAccounts] = useState<FinancialAccount[] | null>(null);
@@ -95,8 +95,7 @@ export default function QuickAdd({
       if (!error) return 'saved';
       if (!/failed to fetch|network|load failed/i.test(error.message ?? '')) return 'error';
     }
-    enqueue(table, payload);
-    return 'queued';
+    return enqueue(table, payload, user?.id) ? 'queued' : 'error';
   }
 
   async function submitMoney(e: FormEvent) {

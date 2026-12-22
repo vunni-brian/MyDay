@@ -121,6 +121,10 @@ function SecuritySection() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const email = user?.email ?? '';
+  const providers = Array.isArray(user?.identities)
+    ? user.identities.map((identity) => identity.provider).filter(Boolean)
+    : [];
+  const isGoogleOnly = providers.length > 0 && providers.every((provider) => provider === 'google');
   const emailVerified = Boolean(user?.email_confirmed_at);
   const sessionExpiresAt = session?.expires_at ? new Date(session.expires_at * 1000) : null;
 
@@ -202,7 +206,16 @@ function SecuritySection() {
     setDeleteError(null);
     setDeleteBusy(true);
     try {
-      if (!user || !(await reauthenticate(deletePw))) {
+      if (!user) {
+        setDeleteError('You need to be signed in to schedule deletion.');
+        return;
+      }
+      if (isGoogleOnly) {
+        if (deletePw.trim().toUpperCase() !== 'DELETE') {
+          setDeleteError('Type DELETE to confirm. Google sign-in accounts do not have a MyDay password.');
+          return;
+        }
+      } else if (!(await reauthenticate(deletePw))) {
         setDeleteError('Your password is incorrect.');
         return;
       }
@@ -338,11 +351,20 @@ function SecuritySection() {
           <form onSubmit={scheduleDeletion} className="mt-3 space-y-3">
             <p className="text-sm leading-relaxed text-charcoal-700">
               This schedules permanent deletion of your account and all its data in 7 days. You can cancel
-              any time before then from this page. Enter your password to confirm.
+              any time before then from this page. {isGoogleOnly ? 'Type DELETE to confirm.' : 'Enter your password to confirm.'}
             </p>
             <div>
-              <label className="label" htmlFor="sec-delete-pw">Your password</label>
-              <input id="sec-delete-pw" className="input" type="password" required value={deletePw} onChange={(e) => setDeletePw(e.target.value)} autoComplete="current-password" autoFocus />
+              <label className="label" htmlFor="sec-delete-pw">{isGoogleOnly ? 'Type DELETE to confirm' : 'Your password'}</label>
+              <input
+                id="sec-delete-pw"
+                className="input"
+                type={isGoogleOnly ? 'text' : 'password'}
+                required
+                value={deletePw}
+                onChange={(e) => setDeletePw(e.target.value)}
+                autoComplete={isGoogleOnly ? 'off' : 'current-password'}
+                autoFocus
+              />
             </div>
             {deleteError && <p className="rounded-xl border border-red-100 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{deleteError}</p>}
             <div className="flex flex-wrap gap-2">

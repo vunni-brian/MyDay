@@ -64,7 +64,7 @@ export default function PlanPage() {
       ...(t as unknown as Record<string, unknown>),
       status: next,
       completed_at: next === 'done' ? new Date().toISOString() : null,
-    });
+    }, user?.id);
   }
 
   async function remove(t: Task) {

@@ -3,7 +3,10 @@ import { supabase } from '@/services/supabase';
 import { updateOrQueue } from '@/lib/offline';
 import { useAuth } from '@/app/providers/AuthProvider';
 import type { Activity, CalendarEvent, JournalEntry, Task, Transaction } from '@/types';
-import { formatCompact, isTransfer } from '@/lib/money';
+
+type AccountCurrencyRow = { id: string; currency: string };
+import { filterByCurrency, formatCompact, isTransfer } from '@/lib/money';
+import { fetchAllPages } from '@/lib/pagination';
 import { formatDate } from '@/lib/format';
 import { useTodayISO } from '@/hooks/useTodayISO';
 import { PageLoader } from '@/components/ui';
@@ -90,7 +93,8 @@ function openQuickAdd() {
 }
 
 export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => void }) {
-  const { profile } = useAuth();
+  const { user, profile, settings } = useAuth();
+  const defaultCurrency = settings?.currency ?? 'UGX';
   const today = useTodayISO();
 
   const [activities, setActivities] = useState<Activity[] | null>(null);
@@ -98,6 +102,7 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
   const [monthTx, setMonthTx] = useState<Transaction[] | null>(null);
   const [journal, setJournal] = useState<JournalEntry[] | null>(null);
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
+  const [accounts, setAccounts] = useState<AccountCurrencyRow[]>([]);
 
   const [prefs, setPrefs] = useState(loadPrefs);
   const [editing, setEditing] = useState(false);
@@ -113,18 +118,29 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
   useEffect(() => {
     (async () => {
       const weekAhead = isoPlusDays(today, 7);
-      const [{ data: act }, { data: tsk }, { data: tx }, { data: jrn }, { data: ev }] = await Promise.all([
+      const [actResult, tskResult, txResult, jrnResult, evResult, accResult] = await Promise.all([
         supabase.from('activities').select('*').eq('activity_date', today).order('start_time', { ascending: true, nullsFirst: false }),
         supabase.from('tasks').select('*').eq('status', 'todo').order('due_date', { ascending: true, nullsFirst: false }),
-        supabase.from('transactions').select('*').gte('occurred_on', `${today.slice(0, 7)}-01`).order('occurred_on', { ascending: false }),
+        fetchAllPages<Transaction>((from, to) =>
+          supabase.from('transactions').select('*').gte('occurred_on', `${today.slice(0, 7)}-01`).order('occurred_on', { ascending: false }).range(from, to),
+        ).catch(() => [] as Transaction[]),
         supabase.from('journal_entries').select('*').order('entry_date', { ascending: false }).order('created_at', { ascending: false }).limit(1),
         supabase.from('calendar_events').select('*').gte('event_date', today).lte('event_date', weekAhead).order('event_date', { ascending: true }),
+        fetchAllPages<AccountCurrencyRow>((from, to) =>
+          supabase.from('financial_accounts').select('id,currency').range(from, to),
+        ).catch(() => [] as AccountCurrencyRow[]),
       ]);
+      const { data: act } = actResult;
+      const { data: tsk } = tskResult;
+      const tx = txResult;
+      const { data: jrn } = jrnResult;
+      const { data: ev } = evResult;
       setActivities((act ?? []) as Activity[]);
       setTasks((tsk ?? []) as Task[]);
       setMonthTx((tx ?? []) as Transaction[]);
       setJournal((jrn ?? []) as JournalEntry[]);
       setEvents((ev ?? []) as CalendarEvent[]);
+      setAccounts(accResult ?? []);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -151,7 +167,13 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
   ).slice(0, 3);
   const tasksToday = tasks.filter((t) => t.due_date === today);
 
-  const realTx = monthTx.filter((t) => !isTransfer(t));
+  const accountsById = new Map(accounts.map((a) => [a.id, a]));
+  const realTx = filterByCurrency(
+    monthTx.filter((t) => !isTransfer(t)),
+    accountsById,
+    defaultCurrency,
+    defaultCurrency,
+  );
   const income = realTx.filter((t) => t.kind === 'income').reduce((s, t) => s + Number(t.amount), 0);
   const expense = realTx.filter((t) => t.kind === 'expense').reduce((s, t) => s + Number(t.amount), 0);
   const spentToday = realTx
@@ -241,7 +263,7 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
       ...(t as unknown as Record<string, unknown>),
       status: next,
       completed_at: next === 'done' ? new Date().toISOString() : null,
-    });
+    }, user?.id);
   }
 
   async function toggleActivity(a: Activity) {
@@ -250,7 +272,7 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
     await updateOrQueue('activities', {
       ...(a as unknown as Record<string, unknown>),
       status: next,
-    });
+    }, user?.id);
   }
 
   function moveWidget(id: WidgetId, delta: number) {

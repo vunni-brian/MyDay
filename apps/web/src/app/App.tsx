@@ -6,7 +6,7 @@ import AuthScreen from '@/app/AuthScreen';
 import ResetPasswordScreen from '@/app/ResetPasswordScreen';
 import PreviewPage from '@/features/preview/PreviewPage';
 import { supabase } from '@/services/supabase';
-import { flushQueue } from '@/lib/offline';
+import { flushQueue, pruneForeignQueues } from '@/lib/offline';
 import TodayPage from '@/features/dashboard/TodayPage';
 import PlanPage from '@/features/tasks/PlanPage';
 import MoneyPage from '@/features/finance/MoneyPage';
@@ -22,7 +22,7 @@ import SettingsPage from '@/features/settings/SettingsPage';
 import type { PageKey } from '@/app/router/navigation';
 
 function Root() {
-  const { session, loading } = useAuth();
+  const { session, user, loading } = useAuth();
   const [page, setPage] = useState<PageKey>('today');
   const [dataVersion, setDataVersion] = useState(0);
   const [fullTxRequest, setFullTxRequest] = useState<{ kind: TransactionFormKind; n: number } | null>(null);
@@ -42,11 +42,12 @@ function Root() {
   // Sync anything queued offline (Quick-add) once signed in and whenever
   // connectivity returns; refresh the visible page if rows landed.
   useEffect(() => {
+    pruneForeignQueues(user?.id);
     if (!session) return;
     let cancelled = false;
     const flush = async () => {
       try {
-        const synced = await flushQueue();
+        const synced = await flushQueue(user?.id);
         if (synced > 0 && !cancelled) setDataVersion((v) => v + 1);
       } catch {
         // left queued for the next attempt
@@ -58,7 +59,7 @@ function Root() {
       cancelled = true;
       window.removeEventListener('online', flush);
     };
-  }, [session]);
+  }, [session, user?.id]);
 
   // Public preview (no auth) — checked before the session gate so anyone
   // can view the project demo at /preview without signing in.

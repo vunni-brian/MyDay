@@ -3,7 +3,8 @@ import { supabase } from '@/services/supabase';
 import { useAuth } from '@/app/providers/AuthProvider';
 import type { CategoryBudget, FinancialAccount, Transaction } from '@/types';
 import { formatUGX, formatDate, todayISO } from '@/lib/format';
-import { formatCompact, isTransfer, monthKeyOf, monthLabel, percentChange, shiftMonthKey } from '@/lib/money';
+import { filterByCurrency, formatCompact, isTransfer, monthKeyOf, monthLabel, percentChange, shiftMonthKey } from '@/lib/money';
+import { fetchAllPages } from '@/lib/pagination';
 import { EmptyState, Modal, PageLoader } from '@/components/ui';
 import TransactionForm, { EXPENSE_CATEGORIES, type TransactionFormKind } from '@/features/finance/TransactionForm';
 import {
@@ -53,15 +54,24 @@ export default function MoneyPage({
   }, [fullTxRequest]);
 
   async function load() {
-    const [{ data: acc, error: accErr }, { data: tx, error: txErr }, { data: bud, error: budErr }] = await Promise.all([
-      supabase.from('financial_accounts').select('*').eq('archived', false).order('created_at', { ascending: true }),
-      supabase.from('transactions').select('*').order('occurred_on', { ascending: false }).order('created_at', { ascending: false }),
-      supabase.from('category_budgets').select('*').order('category', { ascending: true }),
+    const [accResult, txResult, budResult] = await Promise.allSettled([
+      fetchAllPages<FinancialAccount>((from, to) =>
+        supabase.from('financial_accounts').select('*').eq('archived', false).order('created_at', { ascending: true }).range(from, to),
+      ),
+      fetchAllPages<Transaction>((from, to) =>
+        supabase.from('transactions').select('*').order('occurred_on', { ascending: false }).order('created_at', { ascending: false }).range(from, to),
+      ),
+      fetchAllPages<CategoryBudget>((from, to) =>
+        supabase.from('category_budgets').select('*').order('category', { ascending: true }).range(from, to),
+      ),
     ]);
-    setAccounts(accErr ? [] : (acc ?? []) as FinancialAccount[]);
-    setTransactions(txErr ? [] : (tx ?? []) as Transaction[]);
-    setBudgets(budErr ? [] : (bud ?? []) as CategoryBudget[]);
-    setBudgetsError(!!budErr && /category_budgets|schema cache|42P01|PGRST205/i.test(budErr.message));
+
+    setAccounts(accResult.status === 'fulfilled' ? accResult.value : []);
+    setTransactions(txResult.status === 'fulfilled' ? txResult.value : []);
+    const budErrMessage =
+      budResult.status === 'rejected' && budResult.reason instanceof Error ? budResult.reason.message : '';
+    setBudgets(budResult.status === 'fulfilled' ? budResult.value : []);
+    setBudgetsError(/category_budgets|schema cache|42P01|PGRST205/i.test(budErrMessage));
   }
 
   const accountById = useMemo(() => new Map((accounts ?? []).map((a) => [a.id, a])), [accounts]);
@@ -92,7 +102,8 @@ export default function MoneyPage({
     return map;
   }, [accounts, transactions]);
 
-  const inCurrency = (list: Transaction[], cur: string) => list.filter((t) => txCurrency(t) === cur);
+  const inCurrency = (list: Transaction[], cur: string) =>
+    filterByCurrency(list, accountById, cur, defaultCurrency);
   const realOnly = (list: Transaction[]) => list.filter((t) => !isTransfer(t));
 
   const monthReal = useMemo(

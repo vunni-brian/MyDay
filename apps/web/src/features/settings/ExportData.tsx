@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '@/services/supabase';
 import { Loader2, Download, CheckCircle2 } from 'lucide-react';
+import { fetchAllPages } from '@/lib/pagination';
 
 export default function ExportData() {
   const [busy, setBusy] = useState(false);
@@ -26,9 +27,9 @@ export default function ExportData() {
       ] as const;
       const payload: Record<string, unknown> = { exported_at: new Date().toISOString(), app: 'MyDay' };
       for (const t of tables) {
-        const { data, error } = await supabase.from(t).select('*');
-        if (error) throw error;
-        payload[t] = data ?? [];
+        payload[t] = await fetchAllPages((from, to) =>
+          supabase.from(t).select('*').range(from, to),
+        );
       }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);

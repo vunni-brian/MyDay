@@ -2,8 +2,12 @@ import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/services/supabase';
 import { useAuth } from '@/app/providers/AuthProvider';
 import type { FinancialAccount, JournalEntry, Task, Transaction } from '@/types';
+
+type JournalDateRow = Pick<JournalEntry, 'id' | 'entry_date'>;
+type TaskSummaryRow = Pick<Task, 'id' | 'status' | 'completed_at'>;
 import { formatUGX } from '@/lib/format';
-import { isTransfer } from '@/lib/money';
+import { filterByCurrency, isTransfer } from '@/lib/money';
+import { fetchAllPages } from '@/lib/pagination';
 import { PageLoader } from '@/components/ui';
 import { BarChart3, ArrowDownLeft, ArrowUpRight, BookOpen, CheckCircle2, Repeat } from 'lucide-react';
 
@@ -15,8 +19,8 @@ export default function ReportsPage() {
 
   const [tx, setTx] = useState<Transaction[] | null>(null);
   const [accounts, setAccounts] = useState<FinancialAccount[] | null>(null);
-  const [journal, setJournal] = useState<JournalEntry[] | null>(null);
-  const [tasks, setTasks] = useState<Task[] | null>(null);
+  const [journal, setJournal] = useState<JournalDateRow[] | null>(null);
+  const [tasks, setTasks] = useState<TaskSummaryRow[] | null>(null);
   const [habitLogs, setHabitLogs] = useState<number | null>(null);
   const [range, setRange] = useState<'m3' | 'm6' | 'm12'>('m6');
 
@@ -25,17 +29,26 @@ export default function ReportsPage() {
       const since = new Date();
       since.setMonth(since.getMonth() - 11);
       const sinceISO = `${since.getFullYear()}-${String(since.getMonth() + 1).padStart(2, '0')}-01`;
-      const [{ data: t }, { data: a }, { data: j }, { data: k }, { count: hl }] = await Promise.all([
-        supabase.from('transactions').select('*').gte('occurred_on', sinceISO).order('occurred_on'),
-        supabase.from('financial_accounts').select('*'),
-        supabase.from('journal_entries').select('id, entry_date').order('entry_date', { ascending: false }),
-        supabase.from('tasks').select('id, status, completed_at').order('created_at', { ascending: false }),
+      const [t, a, j, k, hlResult] = await Promise.all([
+        fetchAllPages<Transaction>((from, to) =>
+          supabase.from('transactions').select('*').gte('occurred_on', sinceISO).order('occurred_on').range(from, to),
+        ).catch(() => [] as Transaction[]),
+        fetchAllPages<FinancialAccount>((from, to) =>
+          supabase.from('financial_accounts').select('*').range(from, to),
+        ).catch(() => [] as FinancialAccount[]),
+        fetchAllPages<JournalDateRow>((from, to) =>
+          supabase.from('journal_entries').select('id, entry_date').order('entry_date', { ascending: false }).range(from, to),
+        ).catch(() => [] as JournalDateRow[]),
+        fetchAllPages<TaskSummaryRow>((from, to) =>
+          supabase.from('tasks').select('id, status, completed_at').order('created_at', { ascending: false }).range(from, to),
+        ).catch(() => [] as TaskSummaryRow[]),
         supabase.from('habit_logs').select('id', { count: 'exact', head: true }),
       ]);
-      setTx((t ?? []) as Transaction[]);
-      setAccounts((a ?? []) as FinancialAccount[]);
-      setJournal((j ?? []) as JournalEntry[]);
-      setTasks((k ?? []) as Task[]);
+      const hl = hlResult.count;
+      setTx(t ?? []);
+      setAccounts(a ?? []);
+      setJournal(j ?? []);
+      setTasks(k ?? []);
       setHabitLogs(hl ?? 0);
     })();
   }, []);
@@ -51,26 +64,39 @@ export default function ReportsPage() {
     return out;
   }, [range]);
 
-  const series = useMemo(() => {
+  const accountsById = useMemo(
+    () => new Map((accounts ?? []).map((a) => [a.id, a])),
+    [accounts],
+  );
+
+  const currencyTx = useMemo(() => {
     if (!tx) return [];
+    return filterByCurrency(
+      tx.filter((t) => !isTransfer(t)),
+      accountsById,
+      currency,
+      currency,
+    );
+  }, [tx, accountsById, currency]);
+
+  const series = useMemo(() => {
     return months.map((m) => {
-      const rows = tx.filter((t) => t.occurred_on.startsWith(m.key) && !isTransfer(t));
+      const rows = currencyTx.filter((t) => t.occurred_on.startsWith(m.key));
       return {
         ...m,
         income: rows.filter((t) => t.kind === 'income').reduce((s, t) => s + Number(t.amount), 0),
         expense: rows.filter((t) => t.kind === 'expense').reduce((s, t) => s + Number(t.amount), 0),
       };
     });
-  }, [tx, months]);
+  }, [currencyTx, months]);
 
   const topCategories = useMemo(() => {
-    if (!tx) return [];
     const since = months[0]?.key ?? '';
-    const rows = tx.filter((t) => t.kind === 'expense' && !isTransfer(t) && t.category && t.occurred_on >= since);
+    const rows = currencyTx.filter((t) => t.kind === 'expense' && t.category && t.occurred_on >= since);
     const sums = new Map<string, number>();
     for (const r of rows) sums.set(r.category, (sums.get(r.category) ?? 0) + Number(r.amount));
     return [...sums.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-  }, [tx, months]);
+  }, [currencyTx, months]);
 
   if (tx === null || accounts === null || journal === null || tasks === null || habitLogs === null) return <PageLoader />;
 
