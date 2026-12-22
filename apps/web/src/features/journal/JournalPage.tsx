@@ -268,7 +268,7 @@ export default function JournalPage() {
         </button>
       </div>
 
-      <div className="card p-4 sm:p-5">
+      <div className="card p-4 sm:p-4">
         <label className="sr-only" htmlFor="j-title">Title (optional)</label>
         <input
           id="j-title"
@@ -396,7 +396,7 @@ export default function JournalPage() {
         ) : (
           <ul className="space-y-3">
             {filteredHistory.map((e) => (
-              <li key={e.id} className="card group px-5 py-4">
+              <li key={e.id} className="card group px-4 py-3.5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">

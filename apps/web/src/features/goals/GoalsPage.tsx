@@ -64,7 +64,7 @@ export default function GoalsPage() {
             const mine = milestones?.filter((m) => m.goal_id === g.id) ?? [];
             const isOpen = openGoalId === g.id;
             return (
-              <li key={g.id} className="card px-5 py-4">
+              <li key={g.id} className="card px-4 py-3.5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <h3 className="text-sm font-semibold text-charcoal-900">{g.title}</h3>

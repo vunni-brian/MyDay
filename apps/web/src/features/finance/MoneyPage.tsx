@@ -263,7 +263,7 @@ export default function MoneyPage({
 
           <BalanceGauge income={income} expense={expense} currency={activeCurrency} month={month} />
 
-          <section className="card mb-5 p-5">
+          <section className="card mb-4 p-4">
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 className="text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400">
                 Budgets · {monthLabel(month)}
@@ -346,7 +346,7 @@ export default function MoneyPage({
           </section>
 
           <div className="mb-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5">
-          <section className="card mb-5 p-5 lg:mb-0">
+          <section className="card mb-4 p-4 lg:mb-0">
             <h2 className="mb-4 text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400">Spending by category</h2>
             {categoryTotals.length === 0 ? (
               <p className="rounded-xl bg-cream-50 px-4 py-6 text-center text-sm text-charcoal-400">
@@ -367,14 +367,14 @@ export default function MoneyPage({
             )}
           </section>
 
-          <section className="card mb-5 p-5">
+          <section className="card mb-4 p-4">
             <h2 className="mb-3 text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400">Compared with last month</h2>
             <ComparisonRow label="Income" current={income} previous={prevIncome} />
             <ComparisonRow label="Expenses" current={expense} previous={prevExpense} />
           </section>
           </div>
 
-          <section className="card mb-5 p-5">
+          <section className="card mb-4 p-4">
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 className="text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400">Accounts</h2>
               <button onClick={() => setAccountModal(true)} className="btn-secondary px-3 py-1.5 text-xs">
@@ -523,7 +523,7 @@ function BalanceGauge({ income, expense, currency, month }: { income: number; ex
   const over = expense > income && income > 0;
 
   return (
-    <section className="card mb-5 flex flex-col items-center gap-6 p-5 sm:flex-row">
+    <section className="card mb-4 flex flex-col items-center gap-6 p-4 sm:flex-row">
       <div className="relative h-[132px] w-[132px] shrink-0" role="img" aria-label={`Net ${net >= 0 ? 'positive' : 'negative'} ${formatUGX(Math.abs(net), currency)} this month`}>
         <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
           <circle cx="60" cy="60" r={r} fill="none" stroke="#F1EEE4" strokeWidth="10" />

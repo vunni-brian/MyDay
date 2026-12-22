@@ -608,7 +608,7 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
       </section>
 
       {/* ── Customizable widgets below the poster composition ── */}
-      <div className="mt-12 space-y-4 lg:mt-16 md:grid md:grid-cols-2 md:items-start md:gap-5 md:space-y-0">
+      <div className="mt-8 space-y-4 lg:mt-10 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0">
         {visibleWidgets.map((id) => renderWidget(id))}
       </div>
 
@@ -660,7 +660,7 @@ function Widget({
   children: ReactNode;
 }) {
   return (
-    <section className="card p-4 sm:p-5">
+    <section className="card p-4 sm:p-4">
       <div className="mb-3 flex items-center gap-1">
         <h2 className="text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400">{title}</h2>
         <span className="flex-1" />

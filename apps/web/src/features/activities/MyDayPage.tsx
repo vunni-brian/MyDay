@@ -62,7 +62,7 @@ export default function MyDayPage() {
   return (
     <div className="animate-fade-up">
       {/* Date navigation */}
-      <div className="card mb-5 flex items-center justify-between px-4 py-3">
+      <div className="card mb-4 flex items-center justify-between px-4 py-3">
         <button onClick={() => shiftDate(-1)} className="rounded-lg p-2 text-charcoal-400 hover:bg-cream-100 hover:text-charcoal-800">
           <ChevronLeft className="h-5 w-5" />
         </button>

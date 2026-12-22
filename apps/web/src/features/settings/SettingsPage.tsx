@@ -26,7 +26,7 @@ export default function SettingsPage() {
 
   return (
     <div className="animate-fade-up max-w-xl space-y-6">
-      <section className="card p-6">
+      <section className="card p-5">
         <h3 className="text-sm font-semibold text-charcoal-900">Your profile</h3>
         <form onSubmit={submit} className="mt-4 space-y-4">
           <div>
@@ -59,7 +59,7 @@ export default function SettingsPage() {
 
       <WhatsAppSection />
 
-      <section className="card p-6">
+      <section className="card p-5">
         <h3 className="text-sm font-semibold text-charcoal-900">Privacy</h3>
         <p className="mt-2 text-sm leading-relaxed text-charcoal-600">
           Everything you record in MyDay — journal entries, activities, tasks and money — is
@@ -76,7 +76,7 @@ export default function SettingsPage() {
 function AppearanceSection() {
   const { dark, toggleTheme } = useTheme();
   return (
-    <section className="card p-6">
+    <section className="card p-5">
       <h3 className="text-sm font-semibold text-charcoal-900">Appearance</h3>
       <p className="mt-2 text-sm leading-relaxed text-charcoal-600">
         {dark
@@ -260,7 +260,7 @@ function SecuritySection() {
   }
 
   return (
-    <section className="card p-6">
+    <section className="card p-5">
       <h3 className="text-sm font-semibold text-charcoal-900">Security</h3>
 
       {/* Email + verification */}
@@ -502,7 +502,7 @@ function WhatsAppSection() {
   }
 
   return (
-    <section className="card p-6">
+    <section className="card p-5">
       <h3 className="flex items-center gap-1.5 text-sm font-semibold text-charcoal-900">
         <MessageCircle className="h-4 w-4 text-sage-600" /> WhatsApp
       </h3>

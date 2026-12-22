@@ -139,7 +139,7 @@ export default function HabitsPage() {
             const bestStreak = longestStreak(h.id);
             const rate30 = completionRate30(h.id);
             return (
-              <li key={h.id} className="card group px-5 py-4">
+              <li key={h.id} className="card group px-4 py-3.5">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">

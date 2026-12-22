@@ -123,7 +123,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Money bar chart */}
-      <section className="card p-5">
+      <section className="card p-4">
         <div className="mb-6 flex items-center justify-between">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-charcoal-900">
             <BarChart3 className="h-4 w-4 text-sage-600" />
@@ -173,7 +173,7 @@ export default function ReportsPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Top spending categories */}
-        <section className="card p-5">
+        <section className="card p-4">
           <h3 className="mb-4 text-sm font-semibold text-charcoal-900">Where money goes</h3>
           {topCategories.length === 0 ? (
             <p className="rounded-xl bg-cream-50 px-4 py-6 text-center text-sm text-charcoal-400">
@@ -200,7 +200,7 @@ export default function ReportsPage() {
         </section>
 
         {/* Personal life summary */}
-        <section className="card p-5">
+        <section className="card p-4">
           <h3 className="mb-4 text-sm font-semibold text-charcoal-900">Life summary</h3>
           <ul className="space-y-3.5">
             <SummaryRow icon={<BookOpen className="h-4 w-4" />} value={String(journal.length)} label="journal entries, all time" />

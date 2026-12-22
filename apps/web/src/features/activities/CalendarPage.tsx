@@ -76,7 +76,7 @@ export default function CalendarPage() {
 
   return (
     <div className="animate-fade-up">
-      <div className="card mb-5 flex items-center justify-between px-4 py-3">
+      <div className="card mb-4 flex items-center justify-between px-4 py-3">
         <button onClick={() => shiftMonth(-1)} className="rounded-lg p-2 text-charcoal-400 hover:bg-cream-100 hover:text-charcoal-800">
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -123,7 +123,7 @@ export default function CalendarPage() {
       </div>
 
       {selectedDate && (
-        <section className="card mt-5 p-5">
+        <section className="card mt-4 p-4">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-charcoal-900">
               {new Date(selectedDate + 'T00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}

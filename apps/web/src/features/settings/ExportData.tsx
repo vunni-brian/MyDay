@@ -49,7 +49,7 @@ export default function ExportData() {
   }
 
   return (
-    <section className="card p-6">
+    <section className="card p-5">
       <h3 className="text-sm font-semibold text-charcoal-900">Your data</h3>
       <p className="mt-2 text-sm leading-relaxed text-charcoal-600">
         Download everything you have recorded — activities, tasks, journal, finances, goals,
