@@ -94,7 +94,7 @@ export default function AuthScreen() {
     return (
       <Shell>
         <div className="text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-sage-100">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center border border-line bg-sage-100">
             <CloudOff className="h-6 w-6 text-sage-600" />
           </div>
           <h2 className="text-xl font-semibold text-charcoal-900">Check your inbox</h2>
@@ -122,7 +122,7 @@ export default function AuthScreen() {
       <Shell>
         {resetSent ? (
           <div className="text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-sage-100">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center border border-line bg-sage-100">
               <CloudOff className="h-6 w-6 text-sage-600" />
             </div>
             <h2 className="text-xl font-semibold text-charcoal-900">Check your inbox</h2>
@@ -284,10 +284,13 @@ export default function AuthScreen() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-cream-100 flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-sm animate-fade-up">
-        <div className="mb-8 flex items-center justify-center">
-          <img src="/logo.png" alt="MyDay" className="h-14 w-auto" />
+        <div className="mb-8 text-center">
+          <p className="font-display text-5xl uppercase leading-none tracking-tight text-charcoal-900">
+            MyDay<span className="text-charcoal-400">.</span>
+          </p>
+          <p className="mt-3 text-[11px] font-light uppercase tracking-[0.35em] text-charcoal-400">Your day, organised</p>
         </div>
         <div className="card p-6 sm:p-8">
           {children}
@@ -304,9 +307,9 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 function Feature({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
-    <div className="flex flex-col items-center gap-1.5 rounded-xl bg-white/60 border border-cream-200 py-3">
+    <div className="flex flex-col items-center gap-1.5 bg-white/60 border border-cream-200 py-3">
       <span className="text-sage-600">{icon}</span>
-      <span className="text-xs text-charcoal-600">{label}</span>
+      <span className="text-xs font-medium text-charcoal-600">{label}</span>
     </div>
   );
 }

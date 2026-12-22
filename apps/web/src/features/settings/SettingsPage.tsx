@@ -3,7 +3,8 @@ import { useAuth } from '@/app/providers/AuthProvider';
 import { supabase } from '@/services/supabase';
 import type { AccountDeletionRequest } from '@/types';
 import { formatDate } from '@/lib/format';
-import { Loader2, MessageCircle, ShieldAlert } from 'lucide-react';
+import { Loader2, MessageCircle, Moon, ShieldAlert, Sun } from 'lucide-react';
+import { useTheme } from '@/hooks/useTheme';
 import ExportData from '@/features/settings/ExportData';
 
 export default function SettingsPage() {
@@ -52,6 +53,8 @@ export default function SettingsPage() {
         </form>
       </section>
 
+      <AppearanceSection />
+
       <SecuritySection />
 
       <WhatsAppSection />
@@ -67,6 +70,24 @@ export default function SettingsPage() {
 
       <ExportData />
     </div>
+  );
+}
+
+function AppearanceSection() {
+  const { dark, toggleTheme } = useTheme();
+  return (
+    <section className="card p-6">
+      <h3 className="text-sm font-semibold text-charcoal-900">Appearance</h3>
+      <p className="mt-2 text-sm leading-relaxed text-charcoal-600">
+        {dark
+          ? 'Dark theme is on — the poster, inverted. Your choice is saved on this device.'
+          : 'Light theme is on — white canvas, black ink. Your choice is saved on this device.'}
+      </p>
+      <button type="button" onClick={toggleTheme} aria-pressed={dark} className="btn-secondary mt-4">
+        {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        {dark ? 'Switch to light theme' : 'Switch to dark theme'}
+      </button>
+    </section>
   );
 }
 

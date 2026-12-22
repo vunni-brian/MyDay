@@ -9,8 +9,8 @@ import { useTodayISO } from '@/hooks/useTodayISO';
 import { PageLoader } from '@/components/ui';
 import type { PageKey } from '@/app/router/navigation';
 import {
-  ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, Circle, EyeOff, ListChecks, MoonStar,
-  RotateCcw, SlidersHorizontal, Wallet,
+  ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronUp, Circle, EyeOff, ListChecks, MoonStar,
+  Plus, RotateCcw, SlidersHorizontal, Wallet,
 } from 'lucide-react';
 
 type WidgetId = 'priorities' | 'tasks' | 'activities' | 'money' | 'insights' | 'upcoming' | 'journal' | 'reflection';
@@ -66,6 +66,29 @@ function weekdayShort(iso: string): string {
   return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short' });
 }
 
+/** "09:30" / "09:30:00" -> minutes since midnight (null when unparsable). */
+function timeToMinutes(t: string | null | undefined): number | null {
+  if (!t) return null;
+  const [h, m] = t.split(':').map(Number);
+  if (Number.isNaN(h) || Number.isNaN(m)) return null;
+  return h * 60 + m;
+}
+
+/** "09:30" -> "9:30 AM", for the pastel schedule cells. */
+function formatTime(t: string | null | undefined): string {
+  const mins = timeToMinutes(t);
+  if (mins === null) return '';
+  const h24 = Math.floor(mins / 60);
+  const period = h24 < 12 ? 'AM' : 'PM';
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}:${String(mins % 60).padStart(2, '0')} ${period}`;
+}
+
+/** Ask the app shell to open the global Quick-add sheet. */
+function openQuickAdd() {
+  window.dispatchEvent(new CustomEvent('myday:quick-add'));
+}
+
 export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => void }) {
   const { profile } = useAuth();
   const today = useTodayISO();
@@ -110,13 +133,13 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
     return <PageLoader />;
   }
 
-  const greeting = (() => {
-    const h = new Date().getHours();
-    if (h < 12) return 'Good morning';
-    if (h < 17) return 'Good afternoon';
-    return 'Good evening';
-  })();
-  const firstName = profile?.full_name?.split(' ')[0] ?? '';
+  const hour = new Date().getHours();
+  // Hero copy in the reference's voice: "Welcome Back, / RAGEBOY /
+  // It's Tuesday, rip into it" — adapted to the signed-in user's name.
+  const displayName = profile?.full_name?.trim() || 'MyDay';
+  const weekday = new Date().toLocaleDateString('en-GB', { weekday: 'long' });
+  const dayPhrase =
+    hour < 12 ? 'rip into it' : hour < 18 ? 'keep it moving' : 'wind it down';
 
   const priorityRank = { high: 0, medium: 1, low: 2 } as const;
   const dueByToday = tasks
@@ -149,6 +172,28 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
 
   const recentJournal = journal[0] ?? null;
   const showReflection = new Date().getHours() >= 18;
+
+  // Overlapping hero widgets (the reference's "Task Left" / "Focus Time"
+  // blocks), derived from today's real data.
+  const tasksLeft = String(tasks.length).padStart(2, '0');
+  const focusMinutes = activities.reduce((sum, a) => {
+    const start = timeToMinutes(a.start_time);
+    const end = timeToMinutes(a.end_time);
+    return start !== null && end !== null && end > start ? sum + (end - start) : sum;
+  }, 0);
+  const nowMinutes = hour * 60 + new Date().getMinutes();
+  const scheduleStrip = activities.slice(0, 4);
+  // Pastel status for a schedule cell: done (mint), starting within the
+  // hour (urgent pink), already due (lemon), or still waiting (sky).
+  function stripStatus(a: Activity): { label: string; chipClass: string } {
+    if (a.status === 'done') return { label: 'Done', chipClass: 'bg-pastel-mint' };
+    const start = timeToMinutes(a.start_time);
+    if (start !== null && start >= nowMinutes && start - nowMinutes <= 60) {
+      return { label: 'Urgent', chipClass: 'bg-pastel-pink' };
+    }
+    if (start !== null && start < nowMinutes) return { label: 'Due', chipClass: 'bg-pastel-lemon' };
+    return { label: 'Waiting', chipClass: 'bg-pastel-sky' };
+  }
 
   // Rule-based daily briefing (no AI provider): derived only from the
   // user's own already-loaded data for this screen.
@@ -292,11 +337,11 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
                           className="relative z-10 -my-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
                         >
                           {a.status === 'done' ? (
-                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sage-600 text-white ring-4 ring-white">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sage-600 text-white ring-4 ring-raised dark:text-black">
                               <Check className="h-3.5 w-3.5" />
                             </span>
                           ) : (
-                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-charcoal-300 ring-4 ring-white transition-colors group-hover:text-sage-500">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-raised text-charcoal-300 ring-4 ring-raised transition-colors group-hover:text-sage-500">
                               <Circle className="h-5 w-5" />
                             </span>
                           )}
@@ -362,7 +407,7 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
               <ul className="space-y-3">
                 {upcoming.map((u, i) => (
                   <li key={`${u.date}-${u.title}`} className="flex items-center gap-3">
-                    <span className={`w-11 shrink-0 rounded-full px-2 py-1 text-center text-[11px] font-medium ${i === 0 ? 'bg-charcoal-800 text-white' : 'border border-cream-300 text-charcoal-600'}`}>
+                    <span className={`w-11 shrink-0 px-2 py-1 text-center text-[11px] font-semibold ${i === 0 ? 'bg-primary text-primary-foreground' : 'border border-line text-charcoal-600'}`}>
                       {weekdayShort(u.date)}
                     </span>
                     <p className="min-w-0 flex-1 truncate text-sm text-charcoal-800">{u.title}</p>
@@ -415,51 +460,157 @@ export default function TodayPage({ onNavigate }: { onNavigate: (p: PageKey) => 
   const visibleWidgets = prefs.order.filter((id) => !prefs.hidden.includes(id));
 
   return (
-    <div className="animate-fade-up mx-auto w-full max-w-2xl lg:max-w-5xl">
-      <div className="mb-5 flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-charcoal-900">
-            {greeting}{firstName ? `, ${firstName}` : ''}
+    <div className="animate-fade-up mx-auto w-full max-w-none overflow-x-clip">
+      {/* ── Hero: oversized name (left) + overlapping stat blocks (right) ── */}
+      <section aria-label="Today summary" className="grid gap-12 lg:grid-cols-12 lg:gap-6">
+        <div className="lg:col-span-7">
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-xl font-semibold text-charcoal-400 md:text-2xl">Welcome back,</p>
+            <button
+              onClick={() => setEditing((v) => !v)}
+              className="btn-secondary shrink-0 px-3 py-2 text-xs"
+              aria-pressed={editing}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              {editing ? 'Done' : 'Customize'}
+            </button>
+          </div>
+          <h1 className="mt-2 break-words font-display text-[clamp(2.9rem,11vw,7rem)] uppercase leading-[0.88] tracking-tight text-charcoal-900">
+            {displayName}
           </h1>
-          <p className="mt-0.5 text-sm text-charcoal-400">{formatDate(today)}</p>
+          <p className="mt-4 text-lg font-light tracking-[0.14em] text-charcoal-600 md:text-2xl">
+            It&apos;s {weekday}, {dayPhrase}
+          </p>
+          <p className="tabular mt-3 text-sm text-charcoal-400">{formatDate(today)}</p>
         </div>
-        <button
-          onClick={() => setEditing((v) => !v)}
-          className="btn-secondary shrink-0 px-3 py-2 text-xs"
-          aria-pressed={editing}
-        >
-          <SlidersHorizontal className="h-3.5 w-3.5" />
-          {editing ? 'Done' : 'Customize'}
-        </button>
-      </div>
+
+        <div className="relative mx-auto w-full max-w-md pr-4 lg:col-span-5 lg:mx-0 lg:max-w-none">
+          <button
+            onClick={() => onNavigate('plan')}
+            aria-label={`${tasks.length} tasks left — open Plan`}
+            className="relative ml-auto block w-[88%] bg-charcoal-100 px-5 pb-5 pt-4 text-left shadow-[14px_14px_0_0_rgb(var(--offset-strong))]"
+          >
+            <span className="block text-sm font-semibold text-charcoal-600">Tasks left</span>
+            <span className="tabular mb-8 mt-10 block text-right font-display text-7xl leading-none text-charcoal-900 md:text-8xl">
+              {tasksLeft}
+            </span>
+          </button>
+          <button
+            onClick={() => onNavigate('myday')}
+            aria-label={`${focusMinutes} minutes of focus time planned today — open Schedule`}
+            className="relative z-10 -mt-9 mr-auto block w-[88%] bg-[#111111] px-5 pb-4 pt-4 text-left text-[#f5f5f5] shadow-[14px_14px_0_0_rgb(var(--offset-strong))]"
+          >
+            <span className="block text-sm font-semibold text-neutral-400">Focus Time</span>
+            <span className="mt-5 flex flex-col items-end">
+              <span className="text-sm text-neutral-400">Min</span>
+              <span className="tabular font-display text-7xl leading-none md:text-8xl">
+                {String(focusMinutes).padStart(2, '0')}
+              </span>
+            </span>
+          </button>
+        </div>
+      </section>
 
       {editing && (
-        <p className="mb-4 rounded-xl bg-sage-50 px-4 py-2.5 text-xs text-sage-800">
+        <p className="mt-8 bg-sage-50 px-4 py-2.5 text-xs text-sage-800">
           Reorder with the arrows or hide widgets with the eye button. Your layout is saved on this device.
         </p>
       )}
 
-      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
+      {/* ── Pastel schedule strip + drop-zone, actions in the right column ── */}
+      <section aria-label="Today's schedule" className="mt-12 grid gap-6 lg:mt-16 lg:grid-cols-12 lg:gap-8">
+        <div className="lg:col-span-8">
+          {scheduleStrip.length === 0 ? (
+            <button
+              onClick={() => onNavigate('myday')}
+              className="flex min-h-[150px] w-full flex-col bg-pastel-sky p-4 text-left text-charcoal-900"
+            >
+              <span className="flex items-center justify-between">
+                <span className="tabular text-sm font-medium text-charcoal-600">All day</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </span>
+              <span className="mt-6 text-base font-bold">Free</span>
+              <span className="mt-auto pt-8 text-sm text-charcoal-600">Nothing planned yet today — tap to open your schedule.</span>
+            </button>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-4">
+              {scheduleStrip.map((a) => {
+                const s = stripStatus(a);
+                const done = a.status === 'done';
+                return (
+                  <button
+                    key={a.id}
+                    onClick={() => toggleActivity(a)}
+                    aria-label={done ? `Mark ${a.title} as planned` : `Mark ${a.title} as done`}
+                    aria-pressed={done}
+                    className={`flex min-h-[150px] flex-col p-4 text-left text-charcoal-900 transition-opacity hover:opacity-85 ${s.chipClass}`}
+                  >
+                    <span className="flex items-center justify-between">
+                      <span className="tabular text-sm font-medium text-charcoal-600">{formatTime(a.start_time)}</span>
+                      <ArrowUpRight className="h-4 w-4" aria-hidden />
+                    </span>
+                    <span className={`mt-6 text-base font-bold ${done ? 'line-through opacity-60' : ''}`}>{s.label}</span>
+                    <span className={`mt-auto line-clamp-2 pt-8 text-sm text-charcoal-600 ${done ? 'line-through opacity-60' : ''}`}>{a.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <button
+            onClick={openQuickAdd}
+            aria-label="Quick add — drop anything into MyDay"
+            className="mt-0.5 block w-full border-2 border-dashed border-sky-300 bg-sky-50/70 px-6 py-10 text-center transition-colors hover:bg-sky-50 dark:border-sky-900 dark:bg-sky-950/40 dark:hover:bg-sky-950/70 sm:py-12"
+          >
+            <span className="block text-xl font-light text-charcoal-800 sm:text-2xl">Add anything here…</span>
+            <span className="mt-1.5 block text-sm text-charcoal-400">MyDay accepts tasks, money, journal entries, etc.</span>
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between lg:col-span-4 lg:items-start lg:justify-end lg:gap-12 lg:pt-2">
+          <button
+            onClick={openQuickAdd}
+            aria-label="Quick add"
+            title="Quick add"
+            className="flex h-12 w-12 items-center justify-center border-2 border-charcoal-900 bg-raised text-charcoal-900 shadow-[5px_5px_0_0_rgb(var(--offset-strong))] transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5"
+          >
+            <Plus className="h-6 w-6" strokeWidth={1.5} />
+          </button>
+          <button
+            onClick={() => onNavigate('myday')}
+            className="flex items-center gap-1.5 text-sm font-medium text-charcoal-600 transition-colors hover:text-charcoal-900"
+          >
+            See All <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </button>
+        </div>
+      </section>
+
+      {/* ── Customizable widgets below the poster composition ── */}
+      <div className="mt-12 space-y-4 lg:mt-16 md:grid md:grid-cols-2 md:items-start md:gap-5 md:space-y-0">
         {visibleWidgets.map((id) => renderWidget(id))}
       </div>
 
       {prefs.hidden.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-cream-300 bg-white/60 px-4 py-3">
+        <div className="mt-4 flex flex-wrap items-center gap-2 border border-dashed border-cream-300 bg-white/60 px-4 py-3">
           <span className="text-xs text-charcoal-400">Hidden widgets:</span>
           {prefs.hidden.map((id) => (
             <button
               key={id}
               onClick={() => setHidden(id, false)}
-              className="rounded-full border border-cream-300 bg-white px-2.5 py-1 text-[11px] font-medium text-charcoal-600 hover:border-sage-400 hover:text-sage-700"
+              className="border border-line bg-raised px-2.5 py-1 text-[11px] font-medium text-charcoal-600 hover:border-charcoal-400 hover:text-charcoal-900"
             >
               + {WIDGET_LABELS[id]}
             </button>
           ))}
-          <button onClick={() => setPrefs((p) => ({ ...p, hidden: [] }))} className="text-[11px] font-medium text-sage-700 hover:text-sage-800">
+          <button onClick={() => setPrefs((p) => ({ ...p, hidden: [] }))} className="text-[11px] font-semibold text-charcoal-900 hover:underline">
             Restore all
           </button>
         </div>
       )}
+
+      <p className="mt-14 text-right text-sm text-charcoal-400 lg:mt-20">
+        &ldquo;Work like nobody is watching. Break like everyone is judging.&rdquo;
+      </p>
     </div>
   );
 }
@@ -538,9 +689,9 @@ function GuidedEmpty({ text, button }: { text: string; button?: { label: string;
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-cream-300/80 px-3 py-2.5">
-      <p className="text-[10px] font-medium uppercase tracking-wide text-charcoal-400">{label}</p>
-      <p className="tabular mt-1 text-lg font-bold text-charcoal-900">{value}</p>
+    <div className="border border-line bg-cream-50 px-3 py-3">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-charcoal-400">{label}</p>
+      <p className="tabular mt-1.5 font-display text-xl leading-none text-charcoal-900">{value}</p>
     </div>
   );
 }
@@ -557,9 +708,9 @@ function TaskRow({ task, onToggle, trailingChip }: { task: Task; onToggle: () =>
       </button>
       <p className="min-w-0 flex-1 truncate text-sm font-medium text-charcoal-800">{task.title}</p>
       {task.priority === 'high' ? (
-        <span className="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600">High</span>
+        <span className="shrink-0 bg-pastel-pink px-2 py-0.5 text-[11px] font-semibold text-charcoal-800">High</span>
       ) : trailingChip ? (
-        <span className="shrink-0 rounded-full border border-cream-300 px-2 py-0.5 text-[11px] font-medium text-charcoal-600">{trailingChip}</span>
+        <span className="shrink-0 border border-line px-2 py-0.5 text-[11px] font-medium text-charcoal-600">{trailingChip}</span>
       ) : null}
     </li>
   );

@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MyDay">
   <title>MyDay</title>
-  <g stroke="#2DBE9E" stroke-width="3" stroke-linecap="round">
+  <g stroke="#111111" stroke-width="3" stroke-linecap="round">
     <line x1="14" y1="22" x2="19" y2="27"/>
     <line x1="22" y1="12" x2="26" y2="19"/>
     <line x1="32" y1="8" x2="32" y2="16"/>
     <line x1="42" y1="12" x2="38" y2="19"/>
     <line x1="50" y1="22" x2="45" y2="27"/>
   </g>
-  <path d="M16 36 A16 16 0 0 1 48 36 Q32 46 16 36 Z" fill="#2DBE9E"/>
-  <g fill="none" stroke="#2DBE9E" stroke-width="3" stroke-linecap="round">
+  <path d="M16 36 A16 16 0 0 1 48 36 Q32 46 16 36 Z" fill="#111111"/>
+  <g fill="none" stroke="#111111" stroke-width="3" stroke-linecap="round">
     <path d="M10 42 A23 15 0 0 1 54 42"/>
     <path d="M54 42 A7 7 0 1 1 46 50"/>
   </g>

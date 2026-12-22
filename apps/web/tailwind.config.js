@@ -1,4 +1,9 @@
 /** @type {import('tailwindcss').Config} */
+// Design language (from the reference poster): monochrome black/white/grey,
+// square corners, hard offset block shadows, pastel status cells, and heavy
+// display type. The legacy `cream` / `charcoal` / `sage` scales are kept as
+// names so existing pages restyle from here — every shade is a CSS variable
+// (see src/styles/index.css) so light/dark themes flip them in one place.
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   darkMode: 'class',
@@ -7,6 +12,7 @@ export default {
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
         serif: ['Source Serif 4', 'Georgia', 'serif'],
+        display: ['"Archivo Black"', 'Inter', 'system-ui', 'sans-serif'],
       },
       colors: {
         surface: 'rgb(var(--surface) / <alpha-value>)',
@@ -46,44 +52,65 @@ export default {
         border: 'rgb(var(--border) / <alpha-value>)',
         input: 'rgb(var(--input) / <alpha-value>)',
         ring: 'rgb(var(--ring) / <alpha-value>)',
+        // Monochrome surface scale (was cream): white -> light grey.
         cream: {
-          50: '#FDFCF9',
-          100: '#F9F7F1',
-          200: '#F1EEE4',
-          300: '#E5E1D3',
+          50: 'rgb(var(--cream-50) / <alpha-value>)',
+          100: 'rgb(var(--cream-100) / <alpha-value>)',
+          200: 'rgb(var(--cream-200) / <alpha-value>)',
+          300: 'rgb(var(--cream-300) / <alpha-value>)',
         },
+        // Monochrome ink scale (was charcoal).
         charcoal: {
-          50: '#F6F6F5',
-          100: '#E7E7E5',
-          300: '#C2C2BE',
-          400: '#8F8F8A',
-          600: '#4A4A46',
-          800: '#2B2B28',
-          900: '#1F1F1C',
+          50: 'rgb(var(--charcoal-50) / <alpha-value>)',
+          100: 'rgb(var(--charcoal-100) / <alpha-value>)',
+          300: 'rgb(var(--charcoal-300) / <alpha-value>)',
+          400: 'rgb(var(--charcoal-400) / <alpha-value>)',
+          500: 'rgb(var(--charcoal-500) / <alpha-value>)',
+          600: 'rgb(var(--charcoal-600) / <alpha-value>)',
+          700: 'rgb(var(--charcoal-700) / <alpha-value>)',
+          800: 'rgb(var(--charcoal-800) / <alpha-value>)',
+          900: 'rgb(var(--charcoal-900) / <alpha-value>)',
         },
+        // Monochrome accent scale (was sage): panels are greys, the
+        // "primary" step (600) is black in light theme, white in dark.
         sage: {
-          50: '#F3F6F2',
-          100: '#E4EBDF',
-          200: '#CBD9C3',
-          300: '#A8BF9B',
-          400: '#83A373',
-          500: '#67875A',
-          600: '#4F6B45',
-          700: '#3E5337',
-          800: '#33422D',
-          900: '#2A3526',
+          50: 'rgb(var(--sage-50) / <alpha-value>)',
+          100: 'rgb(var(--sage-100) / <alpha-value>)',
+          200: 'rgb(var(--sage-200) / <alpha-value>)',
+          300: 'rgb(var(--sage-300) / <alpha-value>)',
+          400: 'rgb(var(--sage-400) / <alpha-value>)',
+          500: 'rgb(var(--sage-500) / <alpha-value>)',
+          600: 'rgb(var(--sage-600) / <alpha-value>)',
+          700: 'rgb(var(--sage-700) / <alpha-value>)',
+          800: 'rgb(var(--sage-800) / <alpha-value>)',
+          900: 'rgb(var(--sage-900) / <alpha-value>)',
+        },
+        // Pastel task-status cells from the reference: urgent pink,
+        // done mint, due lemon, waiting sky.
+        pastel: {
+          pink: 'rgb(var(--pastel-pink) / <alpha-value>)',
+          mint: 'rgb(var(--pastel-mint) / <alpha-value>)',
+          lemon: 'rgb(var(--pastel-lemon) / <alpha-value>)',
+          sky: 'rgb(var(--pastel-sky) / <alpha-value>)',
         },
       },
       boxShadow: {
-        soft: '0 1px 3px rgba(31, 31, 28, 0.05), 0 4px 16px rgba(31, 31, 28, 0.04)',
-        lift: '0 2px 6px rgba(31, 31, 28, 0.06), 0 8px 24px rgba(31, 31, 28, 0.07)',
+        // Hard offset block shadows — no blur, like the stacked cards
+        // peeking out behind "Task Left" / "Focus Time" in the reference.
+        soft: '10px 10px 0 0 rgb(var(--offset))',
+        lift: '7px 7px 0 0 rgb(var(--offset-strong))',
+        hard: '14px 14px 0 0 rgb(var(--offset-strong))',
       },
       borderRadius: {
-        xl: '0.875rem',
-        '2xl': '1.25rem',
-        lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
+        // The reference is built from square blocks; every radius token
+        // collapses to 0 (rounded-full is left untouched for dots/avatars).
+        DEFAULT: '0px',
+        sm: '0px',
+        md: '0px',
+        lg: '0px',
+        xl: '0px',
+        '2xl': '0px',
+        '3xl': '0px',
       },
       keyframes: {
         'fade-up': {

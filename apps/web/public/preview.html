@@ -19,54 +19,64 @@
   <meta name="twitter:image" content="https://my-day-nine-lake.vercel.app/share-card.png" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="/logo-192.png" />
-  <meta name="theme-color" content="#4F6B45" />
+  <meta name="theme-color" content="#111111" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root{
-      --ink:#2B2B28; --muted:#5A5750; --faint:#8F8F8A;
-      --cream:#F9F7F1; --line:#E5E1D3; --sage:#4F6B45; --sage-soft:#F3F6F2;
-      --card:#FFFFFF; --radius:16px;
+      --ink:#111111; --muted:#555555; --faint:#8A8A8A;
+      --cream:#FFFFFF; --line:#E2E2E2; --sage:#111111; --sage-soft:#F2F2F2;
+      --card:#FFFFFF; --radius:0px;
     }
     *{box-sizing:border-box}
     html{scroll-behavior:smooth}
-    body{margin:0;background:var(--cream);color:var(--ink);
-      font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.55}
+    body{margin:0;background-color:var(--cream);color:var(--ink);
+      font-family:"Inter",system-ui,-apple-system,Arial,sans-serif;line-height:1.55;
+      background-image:linear-gradient(to right,var(--line) 1px,transparent 1px),linear-gradient(to bottom,var(--line) 1px,transparent 1px);
+      background-size:88px 88px;background-attachment:fixed}
+    body::after{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;border:6px solid #111111}
+    @media (min-width:768px){ body::after{border-width:18px} }
+    @media (max-width:640px){ body{background-size:56px 56px} }
+    .wordmark{font-family:"Archivo Black",sans-serif;font-size:24px;line-height:1;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+    .wordmark span{color:var(--faint)}
     a{color:var(--sage)}
     .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
     header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);
       border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
     .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0}
-    .bar img{height:42px;width:auto}
     .actions{display:flex;gap:10px;flex-wrap:wrap}
     .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;
-      font-size:14px;border-radius:12px;padding:10px 16px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+      font-size:14px;border-radius:0;padding:10px 16px;border:1px solid var(--ink);background:#fff;color:var(--ink);
+      box-shadow:4px 4px 0 0 var(--line)}
     .btn.primary{background:var(--sage);border-color:var(--sage);color:#fff}
     .hero{padding:56px 0 8px;text-align:center}
     .kicker{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--sage)}
-    h1{font-size:38px;line-height:1.15;margin:14px auto 0;max-width:760px;letter-spacing:-.01em}
+    h1{font-family:"Archivo Black",sans-serif;text-transform:uppercase;font-size:38px;line-height:1.05;margin:14px auto 0;max-width:760px;letter-spacing:-.01em}
     .lede{margin:18px auto 0;max-width:720px;font-size:17px;color:var(--muted)}
     .pills{margin:24px auto 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-    .pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;
+    .pill{background:#fff;border:1px solid var(--line);border-radius:0;padding:7px 14px;
       font-size:13px;font-weight:600;color:var(--muted)}
-    h2{font-size:24px;margin:64px 0 6px;letter-spacing:-.01em}
+    h2{font-family:"Archivo Black",sans-serif;text-transform:uppercase;font-size:24px;margin:64px 0 6px;letter-spacing:-.01em}
     .sub{color:var(--muted);max-width:680px;margin:0}
     .grid{display:grid;gap:20px;margin-top:24px}
     .cols3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-    .feat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+    .feat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:8px 8px 0 0 var(--line)}
     .feat h3{margin:10px 0 6px;font-size:16px}
     .feat p{margin:0;color:var(--muted);font-size:14px}
-    .glyph{width:40px;height:40px;border-radius:12px;background:var(--sage-soft);
+    .glyph{width:40px;height:40px;border-radius:0;border:1px solid var(--line);background:var(--sage-soft);
       display:flex;align-items:center;justify-content:center;font-size:19px}
     figure.screenshot{margin:0;background:var(--card);border:1px solid var(--line);
-      border-radius:var(--radius);overflow:hidden}
+      border-radius:var(--radius);overflow:hidden;box-shadow:8px 8px 0 0 var(--line)}
     figure.screenshot img{display:block;width:100%;height:auto;background:#fff}
     figure.screenshot figcaption{padding:16px 18px;border-top:1px solid var(--line)}
     figure.screenshot h3{margin:0;font-size:15px}
     figure.screenshot p{margin:6px 0 0;font-size:13px;color:var(--muted)}
     .figlink{float:right;font-size:13px;font-weight:600;text-decoration:none}
-    .badge{display:inline-block;margin-left:8px;vertical-align:middle;background:#F1EEE4;color:#5A5750;
-      border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;
+    .badge{display:inline-block;margin-left:8px;vertical-align:middle;background:#ECECEC;color:var(--muted);
+      border:1px solid var(--line);border-radius:0;padding:2px 9px;font-size:11px;font-weight:700;
       letter-spacing:.04em;text-transform:uppercase}
-    .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin-top:24px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin-top:24px;box-shadow:10px 10px 0 0 var(--line)}
     .panel ul{margin:12px 0 0;padding-left:20px;color:var(--muted);font-size:15px}
     .panel li{margin:7px 0}
     .panel .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
@@ -75,12 +85,22 @@
     footer{border-top:1px solid var(--line);margin-top:72px;padding:24px 0 40px;
       text-align:center;color:var(--faint);font-size:13px}
     @media (max-width:640px){ h1{font-size:30px} .hero{padding-top:36px} }
+    /* Dark poster variant — must stay after the base rules above. */
+    @media (prefers-color-scheme: dark){
+      :root{--ink:#F5F5F5;--muted:#B3B3B3;--faint:#8A8A8A;--cream:#0C0C0C;--line:#2A2A2A;--sage:#F5F5F5;--sage-soft:#1A1A1A;--card:#171717}
+      header{background:rgba(23,23,23,.92)}
+      .btn{background:#171717;color:var(--ink)}
+      .btn.primary{color:#0C0C0C}
+      .pill{background:#171717;color:var(--ink)}
+      .badge{background:#262626}
+      body::after{border-color:#000000}
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap bar">
-      <img src="/logo.png" alt="MyDay logo" />
+      <a class="wordmark" href="/" aria-label="MyDay home">MyDay<span>.</span></a>
       <nav class="actions" aria-label="Preview actions">
         <a class="btn" href="https://github.com/vunni-brian/MyDay" rel="noreferrer">Source code</a>
         <a class="btn primary" href="/">Open the app →</a>
@@ -119,7 +139,7 @@
         <p>Overdue tasks become “carried over” with one-tap reschedule — progress, never guilt.</p>
       </article>
       <article class="feat">
-        <div class="glyph" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4F6B45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></div>
+        <div class="glyph" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></div>
         <h3>Money awareness</h3>
         <p>Monthly balance gauge, category budgets and spending analytics per currency — no conversion faking.</p>
       </article>

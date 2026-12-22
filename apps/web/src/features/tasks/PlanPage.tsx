@@ -11,9 +11,9 @@ import { CheckSquare, Plus, Check, Circle, Trash2, Search } from 'lucide-react';
 type Segment = 'today' | 'upcoming' | 'all' | 'completed';
 
 const PRIORITY_CHIP: Record<Priority, string> = {
-  low: 'bg-cream-200 text-charcoal-600',
-  medium: 'border border-cream-300 text-charcoal-600',
-  high: 'bg-red-50 text-red-600',
+  low: 'bg-pastel-sky text-charcoal-800',
+  medium: 'bg-pastel-lemon text-charcoal-800',
+  high: 'bg-pastel-pink text-charcoal-800',
 };
 
 function isoPlusDays(iso: string, days: number): string {
@@ -160,7 +160,7 @@ export default function PlanPage() {
   return (
     <div className="animate-fade-up mx-auto w-full max-w-2xl lg:max-w-4xl">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold tracking-tight text-charcoal-900">Plan</h1>
+        <h1 className="font-display text-3xl uppercase leading-none tracking-tight text-charcoal-900 md:text-4xl">Plan</h1>
         <button onClick={() => setCreating(true)} className="btn-primary px-3 py-2 text-xs">
           <Plus className="h-3.5 w-3.5" /> New task
         </button>
@@ -203,7 +203,7 @@ export default function PlanPage() {
           {showCarried && renderGroup(
             'Carried over',
             visibleCarried,
-            <button onClick={rescheduleAllCarried} className="rounded-full bg-charcoal-800 px-3 py-1 text-[11px] font-medium text-white hover:bg-charcoal-900">
+            <button onClick={rescheduleAllCarried} className="bg-primary px-3 py-1 text-[11px] font-semibold text-primary-foreground">
               Reschedule all to today
             </button>,
           )}

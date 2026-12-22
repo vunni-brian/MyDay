@@ -4,61 +4,135 @@
 
 @layer base {
   :root {
-    --surface: 249 247 241;
+    color-scheme: light;
+    /* Monochrome poster palette: white canvas, black ink, grey blocks. */
+    --surface: 255 255 255;
     --raised: 255 255 255;
-    --ink: 43 43 40;
-    --ink-muted: 143 143 138;
-    --accent: 228 235 223;
-    --accent-soft: 228 235 223;
-    --line: 229 225 211;
-    /* shadcn/ui tokens, mapped to the MyDay sage/cream brand palette */
-    --background: 249 247 241;
-    --foreground: 43 43 40;
+    --ink: 17 17 17;
+    --ink-muted: 122 122 122;
+    --accent: 233 233 233;
+    --accent-soft: 244 244 244;
+    --line: 226 226 226;
+    --offset: 221 221 221;
+    --offset-strong: 138 138 138;
+
+    --cream-50: 255 255 255;
+    --cream-100: 255 255 255;
+    --cream-200: 242 242 242;
+    --cream-300: 226 226 226;
+
+    --charcoal-50: 250 250 250;
+    --charcoal-100: 238 238 238;
+    --charcoal-300: 189 189 189;
+    --charcoal-400: 122 122 122;
+    --charcoal-500: 102 102 102;
+    --charcoal-600: 74 74 74;
+    --charcoal-700: 45 45 45;
+    --charcoal-800: 23 23 23;
+    --charcoal-900: 17 17 17;
+
+    --sage-50: 244 244 244;
+    --sage-100: 233 233 233;
+    --sage-200: 212 212 212;
+    --sage-300: 168 168 168;
+    --sage-400: 110 110 110;
+    --sage-500: 64 64 64;
+    --sage-600: 17 17 17;
+    --sage-700: 17 17 17;
+    --sage-800: 0 0 0;
+    --sage-900: 0 0 0;
+
+    /* Pastel status cells: urgent / done / due / waiting. */
+    --pastel-pink: 253 231 225;
+    --pastel-mint: 219 248 222;
+    --pastel-lemon: 244 248 199;
+    --pastel-sky: 204 249 255;
+
+    /* shadcn/ui tokens, mapped to the monochrome palette */
+    --background: 255 255 255;
+    --foreground: 17 17 17;
     --card: 255 255 255;
-    --card-foreground: 43 43 40;
+    --card-foreground: 17 17 17;
     --popover: 255 255 255;
-    --popover-foreground: 43 43 40;
-    --primary: 79 107 69;
+    --popover-foreground: 17 17 17;
+    --primary: 17 17 17;
     --primary-foreground: 255 255 255;
-    --secondary: 241 238 228;
-    --secondary-foreground: 43 43 40;
-    --muted: 241 238 228;
-    --muted-foreground: 143 143 138;
-    --accent-foreground: 43 43 40;
-    --destructive: 220 38 38;
+    --secondary: 242 242 242;
+    --secondary-foreground: 17 17 17;
+    --muted: 242 242 242;
+    --muted-foreground: 122 122 122;
+    --accent-foreground: 17 17 17;
+    --destructive: 200 32 32;
     --destructive-foreground: 255 255 255;
-    --border: 229 225 211;
-    --input: 229 225 211;
-    --ring: 79 107 69;
-    --radius: 0.75rem;
+    --border: 200 200 200;
+    --input: 189 189 189;
+    --ring: 17 17 17;
+    --radius: 0rem;
+    --grid-cell: 88px;
   }
 
   .dark {
-    --surface: 31 31 28;
-    --raised: 43 43 40;
-    --ink: 246 246 245;
-    --ink-muted: 194 194 190;
-    --accent: 51 66 45;
-    --accent-soft: 51 66 45;
-    --line: 74 74 70;
-    --background: 31 31 28;
-    --foreground: 246 246 245;
-    --card: 43 43 40;
-    --card-foreground: 246 246 245;
-    --popover: 43 43 40;
-    --popover-foreground: 246 246 245;
-    --primary: 131 163 115;
-    --primary-foreground: 31 31 28;
-    --secondary: 51 66 45;
-    --secondary-foreground: 246 246 245;
-    --muted: 51 66 45;
-    --muted-foreground: 194 194 190;
-    --accent-foreground: 246 246 245;
+    color-scheme: dark;
+    /* Same poster, inverted: near-black canvas, white ink, grey blocks. */
+    --surface: 12 12 12;
+    --raised: 23 23 23;
+    --ink: 245 245 245;
+    --ink-muted: 163 163 163;
+    --accent: 38 38 38;
+    --accent-soft: 26 26 26;
+    --line: 42 42 42;
+    --offset: 38 38 38;
+    --offset-strong: 64 64 64;
+
+    --cream-50: 23 23 23;
+    --cream-100: 12 12 12;
+    --cream-200: 26 26 26;
+    --cream-300: 45 45 45;
+
+    --charcoal-50: 26 26 26;
+    --charcoal-100: 38 38 38;
+    --charcoal-300: 110 110 110;
+    --charcoal-400: 140 140 140;
+    --charcoal-500: 163 163 163;
+    --charcoal-600: 190 190 190;
+    --charcoal-700: 212 212 212;
+    --charcoal-800: 235 235 235;
+    --charcoal-900: 245 245 245;
+
+    --sage-50: 26 26 26;
+    --sage-100: 38 38 38;
+    --sage-200: 55 55 55;
+    --sage-300: 85 85 85;
+    --sage-400: 150 150 150;
+    --sage-500: 190 190 190;
+    --sage-600: 245 245 245;
+    --sage-700: 255 255 255;
+    --sage-800: 255 255 255;
+    --sage-900: 255 255 255;
+
+    --pastel-pink: 58 32 28;
+    --pastel-mint: 27 46 32;
+    --pastel-lemon: 43 45 24;
+    --pastel-sky: 22 42 46;
+
+    --background: 12 12 12;
+    --foreground: 245 245 245;
+    --card: 23 23 23;
+    --card-foreground: 245 245 245;
+    --popover: 23 23 23;
+    --popover-foreground: 245 245 245;
+    --primary: 245 245 245;
+    --primary-foreground: 12 12 12;
+    --secondary: 38 38 38;
+    --secondary-foreground: 245 245 245;
+    --muted: 38 38 38;
+    --muted-foreground: 163 163 163;
+    --accent-foreground: 245 245 245;
     --destructive: 248 113 113;
-    --destructive-foreground: 31 31 28;
-    --border: 74 74 70;
-    --input: 74 74 70;
-    --ring: 131 163 115;
+    --destructive-foreground: 37 12 12;
+    --border: 55 55 55;
+    --input: 70 70 70;
+    --ring: 245 245 245;
   }
 
   html {
@@ -69,45 +143,148 @@
   body {
     @apply bg-cream-100 text-charcoal-800 font-sans;
     font-feature-settings: 'tnum' 1;
+    /* Fine grid canvas from the reference, fixed behind the content. */
+    background-image:
+      linear-gradient(to right, rgb(var(--line)) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--line)) 1px, transparent 1px);
+    background-size: var(--grid-cell) var(--grid-cell);
+    background-attachment: fixed;
+  }
+
+  @media (max-width: 640px) {
+    :root {
+      --grid-cell: 56px;
+    }
+  }
+
+  /* Poster-style headings everywhere (Today hero sets its own size). */
+  h1 {
+    @apply font-display;
+    letter-spacing: -0.01em;
   }
 
   ::selection {
-    @apply bg-sage-200 text-charcoal-900;
+    background-color: rgb(var(--primary));
+    color: rgb(var(--primary-foreground));
   }
 }
 
 @layer components {
   .card {
-    @apply bg-white rounded-2xl border border-cream-300/70 shadow-soft;
+    border-radius: 0;
+    border: 1px solid rgb(var(--line));
+    background-color: rgb(var(--card));
+    color: rgb(var(--card-foreground));
+    box-shadow: 10px 10px 0 0 rgb(var(--offset));
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-sage-600 px-4 py-2.5
-      text-sm font-medium text-white transition-colors duration-200
-      hover:bg-sage-700 active:bg-sage-800
-      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600
-      disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold transition-all duration-150
+      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2
+      disabled:pointer-events-none disabled:opacity-50;
+    border-radius: 0;
+    background-color: rgb(var(--primary));
+    color: rgb(var(--primary-foreground));
+    outline-color: rgb(var(--ring));
+    box-shadow: 4px 4px 0 0 rgb(var(--offset-strong));
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 0 rgb(var(--offset-strong));
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 0 rgb(var(--offset-strong));
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-cream-300
-      bg-white px-4 py-2.5 text-sm font-medium text-charcoal-800 transition-colors duration-200
-      hover:bg-cream-50 active:bg-cream-200
-      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600
-      disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold transition-colors duration-150
+      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2
+      disabled:pointer-events-none disabled:opacity-50;
+    border-radius: 0;
+    border: 1px solid rgb(var(--ink));
+    background-color: rgb(var(--card));
+    color: rgb(var(--foreground));
+    outline-color: rgb(var(--ring));
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: rgb(var(--cream-200));
   }
 
   .input {
-    @apply w-full rounded-xl border border-cream-300 bg-white px-3.5 py-2.5 text-sm text-charcoal-900
-      placeholder:text-charcoal-400 transition-colors duration-200
-      focus:border-sage-400 focus:outline-none focus:ring-2 focus:ring-sage-200;
+    @apply w-full px-3.5 py-2.5 text-sm transition-all duration-150;
+    border-radius: 0;
+    border: 1px solid rgb(var(--input));
+    background-color: rgb(var(--card));
+    color: rgb(var(--foreground));
+  }
+  .input::placeholder {
+    color: rgb(var(--charcoal-400));
+  }
+  .input:focus {
+    outline: none;
+    border-color: rgb(var(--ink));
+    box-shadow: 4px 4px 0 0 rgb(var(--offset-strong));
   }
 
   .label {
-    @apply mb-1.5 block text-xs font-medium uppercase tracking-wide text-charcoal-400;
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em];
+    color: rgb(var(--charcoal-400));
   }
 
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Thick black matte frame around the whole app, as in the reference poster.
+   Unlayered + fixed so it sits above scrolling content but never takes
+   layout space or blocks clicks. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 6px solid #111111;
+}
+@media (min-width: 768px) {
+  body::after {
+    border-width: 18px;
+  }
+}
+.dark body::after {
+  border-color: #000000;
+}
+
+/* Unlayered dark overrides (beat the utilities layer): `bg-white` surfaces
+   used across pages become raised panels, and black-on-white button pairs
+   (bg-sage-600 / bg-charcoal-800 with text-white) get foreground ink,
+   since those scales invert in dark theme. */
+.dark .bg-white {
+  background-color: rgb(var(--raised));
+}
+.dark .bg-white\/50 {
+  background-color: rgb(var(--raised) / 0.5);
+}
+.dark .bg-white\/60 {
+  background-color: rgb(var(--raised) / 0.6);
+}
+.dark .bg-white\/70 {
+  background-color: rgb(var(--raised) / 0.7);
+}
+.dark .bg-white\/80 {
+  background-color: rgb(var(--raised) / 0.8);
+}
+.dark .bg-white\/90 {
+  background-color: rgb(var(--raised) / 0.9);
+}
+.dark .bg-white\/95 {
+  background-color: rgb(var(--raised) / 0.95);
+}
+.dark .bg-sage-600,
+.dark .bg-charcoal-800,
+.dark .bg-charcoal-900 {
+  color: rgb(var(--primary-foreground));
 }

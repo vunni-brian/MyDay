@@ -259,7 +259,7 @@ export default function JournalPage() {
     <div className="animate-fade-up mx-auto w-full max-w-2xl">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-charcoal-900">Journal</h1>
+          <h1 className="font-display text-3xl uppercase leading-none tracking-tight text-charcoal-900 md:text-4xl">Journal</h1>
           <p className="mt-0.5 text-sm text-charcoal-400">{formatDate(editorDate)}</p>
         </div>
         <button onClick={newEntry} className="btn-secondary shrink-0 px-3 py-2 text-xs">

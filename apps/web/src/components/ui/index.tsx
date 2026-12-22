@@ -13,8 +13,8 @@ export function EmptyState({
   hint?: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-cream-300 bg-white/50 px-6 py-12 text-center">
-      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-sage-50 text-sage-500">
+    <div className="flex flex-col items-center justify-center border border-dashed border-cream-300 bg-white/50 px-6 py-12 text-center">
+      <div className="mb-3 flex h-11 w-11 items-center justify-center border border-line bg-sage-50 text-sage-500">
         {icon}
       </div>
       <p className="text-sm font-medium text-charcoal-800">{title}</p>
@@ -46,10 +46,10 @@ export function Modal({
         className="animate-fade-up bottom-0 left-0 right-0 top-auto block max-h-[90vh] w-full max-w-md translate-x-0 translate-y-0 overflow-y-auto rounded-t-2xl bg-white p-6 sm:bottom-auto sm:left-[50%] sm:right-auto sm:top-[50%] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl"
       >
         <div className="mb-5 flex items-center justify-between">
-          <DialogTitle className="text-lg font-semibold text-charcoal-900">{title}</DialogTitle>
+          <DialogTitle className="font-display text-base uppercase tracking-tight text-charcoal-900">{title}</DialogTitle>
           <DialogClose asChild>
             <button
-              className="rounded-lg p-1.5 text-charcoal-400 transition-colors hover:bg-cream-100 hover:text-charcoal-800"
+              className="p-1.5 text-charcoal-400 transition-colors hover:bg-cream-200 hover:text-charcoal-900"
               aria-label="Close"
             >
               <X className="h-4 w-4" />
@@ -74,7 +74,7 @@ export function SegTabs<T extends string>({
   ariaLabel?: string;
 }) {
   return (
-    <div className="flex gap-1 rounded-xl border border-cream-300 bg-white p-1" role="tablist" aria-label={ariaLabel}>
+    <div className="flex gap-1 border border-charcoal-900 bg-raised p-1" role="tablist" aria-label={ariaLabel}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -82,8 +82,8 @@ export function SegTabs<T extends string>({
           role="tab"
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`min-w-0 flex-1 truncate rounded-lg px-2 py-1.5 text-sm font-medium transition-colors ${
-            value === o.value ? 'bg-sage-600 text-white' : 'text-charcoal-400 hover:text-charcoal-800'
+          className={`min-w-0 flex-1 truncate px-2 py-1.5 text-sm font-semibold transition-colors ${
+            value === o.value ? 'bg-primary text-primary-foreground' : 'text-charcoal-400 hover:text-charcoal-900'
           }`}
         >
           {o.label}
@@ -116,9 +116,9 @@ export function BottomSheet({
         aria-describedby={undefined}
         className="animate-fade-up mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white px-5 pb-6 pt-2.5"
       >
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-cream-300" aria-hidden />
+        <div className="mx-auto mb-3 h-1 w-10 bg-charcoal-300" aria-hidden />
         <div className="mb-4">
-          <SheetTitle className="text-base font-semibold text-charcoal-900">{title}</SheetTitle>
+          <SheetTitle className="font-display text-base uppercase tracking-tight text-charcoal-900">{title}</SheetTitle>
         </div>
         {children}
       </SheetContent>

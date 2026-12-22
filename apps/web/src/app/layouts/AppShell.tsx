@@ -1,12 +1,13 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
-  BookOpen, CheckSquare, LayoutGrid, LogOut, Plus, Settings, Sun, Wallet,
+  BookOpen, CheckSquare, LayoutGrid, LogOut, Moon, Plus, Settings, Sun, Wallet,
 } from 'lucide-react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import type { PageKey } from '@/app/router/navigation';
 import QuickAdd from '@/components/shared/QuickAdd';
 import type { TransactionFormKind } from '@/features/finance/TransactionForm';
 import { MORE_ITEMS } from '@/app/MorePage';
+import { useTheme } from '@/hooks/useTheme';
 
 /** Primary navigation from the wireframes: Today / Plan / Money / Journal / More. */
 const PRIMARY_ITEMS: { key: PageKey; label: string; icon: ReactNode }[] = [
@@ -29,6 +30,15 @@ const PAGE_TITLES: Partial<Record<PageKey, string>> = {
   settings: 'Settings',
 };
 
+function Wordmark({ compact = false }: { compact?: boolean }) {
+  return (
+    <span className="font-display uppercase leading-none tracking-tight text-charcoal-900">
+      {compact ? 'M.' : 'MyDay'}
+      <span aria-hidden className="text-charcoal-400">.</span>
+    </span>
+  );
+}
+
 export default function AppShell({
   page,
   onNavigate,
@@ -44,6 +54,15 @@ export default function AppShell({
 }) {
   const { profile, user, signOut } = useAuth();
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const { dark, toggleTheme } = useTheme();
+
+  // Pages (e.g. the Today drop-zone / ⊕ button) can open Quick-add by
+  // dispatching this event instead of threading props through the shell.
+  useEffect(() => {
+    const open = () => setQuickAddOpen(true);
+    window.addEventListener('myday:quick-add', open);
+    return () => window.removeEventListener('myday:quick-add', open);
+  }, []);
 
   const name = profile?.full_name?.trim() || user?.email || 'Account';
   const initials = name
@@ -63,8 +82,10 @@ export default function AppShell({
       onClick={() => onNavigate(item.key)}
       title={item.label}
       aria-current={active ? 'page' : undefined}
-      className={`flex w-full items-center justify-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-200 lg:justify-start ${
-        active ? 'bg-sage-100 text-sage-700' : 'text-charcoal-600 hover:bg-cream-100 hover:text-charcoal-900'
+      className={`flex w-full items-center justify-center gap-3 px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150 lg:justify-start ${
+        active
+          ? 'bg-primary text-primary-foreground shadow-[4px_4px_0_0_rgb(var(--offset))]'
+          : 'text-charcoal-600 hover:bg-cream-200 hover:text-charcoal-900'
       }`}
     >
       {item.icon}
@@ -72,19 +93,38 @@ export default function AppShell({
     </button>
   );
 
+  const themeButton = (labelled: boolean) => (
+    <button
+      onClick={toggleTheme}
+      title={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+      aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+      aria-pressed={dark}
+      className="flex w-full items-center justify-center gap-3 px-3.5 py-2.5 text-sm font-semibold text-charcoal-600 transition-colors duration-150 hover:bg-cream-200 hover:text-charcoal-900 lg:justify-start"
+    >
+      {dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+      {labelled && <span className="hidden lg:inline">{dark ? 'Light' : 'Dark'}</span>}
+    </button>
+  );
+
   return (
-    <div className="min-h-screen bg-cream-100">
+    <div className="min-h-screen">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-sage-600 focus:px-4 focus:py-2 focus:text-sm focus:text-white"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
       >
         Skip to content
       </a>
-      {/* Sidebar: icon rail on tablets (md), full labels from lg up */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[76px] flex-col border-r border-cream-300/70 bg-white px-2 py-6 md:flex lg:w-60 lg:px-4">
-        <button onClick={() => onNavigate('today')} className="flex items-center justify-center px-2 lg:justify-start" aria-label="MyDay home">
-          <img src="/favicon.svg" alt="" className="h-9 w-9 lg:hidden" />
-          <img src="/logo.png" alt="MyDay" className="hidden h-10 w-auto lg:block" />
+      {/* Sidebar: icon rail on tablets (md), full labels from lg up.
+          Square blocks on the grid canvas; the active item is a black
+          block with a hard offset shadow, like the Focus Time widget. */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[76px] flex-col border-r border-line bg-raised/90 px-2 py-6 backdrop-blur-md md:flex lg:w-60 lg:px-4">
+        <button onClick={() => onNavigate('today')} className="flex items-center justify-center px-2 text-2xl lg:justify-start" aria-label="MyDay home">
+          <span className="lg:hidden">
+            <Wordmark compact />
+          </span>
+          <span className="hidden lg:block">
+            <Wordmark />
+          </span>
         </button>
 
         <nav className="mt-8 flex flex-col gap-1" aria-label="Primary">
@@ -92,21 +132,22 @@ export default function AppShell({
         </nav>
 
         <div className="mt-8 flex-1 overflow-y-auto">
-          <p className="hidden px-3.5 pb-1.5 text-[11px] font-bold uppercase tracking-[0.07em] text-charcoal-400 lg:block">More</p>
+          <p className="hidden px-3.5 pb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-charcoal-400 lg:block">More</p>
           <nav className="flex flex-col gap-1" aria-label="More sections">
             {MORE_ITEMS.filter((i) => i.key !== 'settings').map((item) => navButton(item, page === item.key))}
           </nav>
         </div>
 
-        <div className="border-t border-cream-200 pt-4">
+        <div className="border-t border-line pt-4">
           {navButton({ key: 'settings', label: 'Settings', icon: <Settings className="h-[18px] w-[18px]" /> }, page === 'settings')}
+          {themeButton(true)}
           <div className="flex items-center justify-center px-3.5 py-2 lg:justify-between">
-            <span className="hidden truncate text-sm text-charcoal-600 lg:block">{name}</span>
+            <span className="hidden truncate text-sm font-medium text-charcoal-600 lg:block">{name}</span>
             <button
               onClick={() => signOut()}
               title="Sign out"
               aria-label="Sign out"
-              className="rounded-lg p-1.5 text-charcoal-400 transition-colors hover:bg-cream-100 hover:text-charcoal-800"
+              className="p-1.5 text-charcoal-400 transition-colors hover:bg-cream-200 hover:text-charcoal-900"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -115,31 +156,41 @@ export default function AppShell({
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-cream-300/70 bg-white/90 px-4 py-3 backdrop-blur md:hidden">
-        <button onClick={() => onNavigate('today')} className="flex items-center" aria-label="MyDay home">
-          <img src="/logo.png" alt="MyDay" className="h-9 w-auto" />
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-raised/90 px-4 py-3 backdrop-blur-md md:hidden">
+        <button onClick={() => onNavigate('today')} className="flex items-center text-[22px]" aria-label="MyDay home">
+          <Wordmark />
         </button>
-        <button
-          onClick={() => onNavigate('settings')}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-sage-100 text-xs font-bold text-sage-700"
-          aria-label="Open settings"
-        >
-          {initials || '?'}
-        </button>
+        <span className="flex items-center gap-1">
+          <button
+            onClick={toggleTheme}
+            aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+            aria-pressed={dark}
+            className="flex h-9 w-9 items-center justify-center border border-line text-charcoal-600 transition-colors hover:bg-cream-200 hover:text-charcoal-900"
+          >
+            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+          <button
+            onClick={() => onNavigate('settings')}
+            className="flex h-9 w-9 items-center justify-center bg-primary font-display text-xs text-primary-foreground"
+            aria-label="Open settings"
+          >
+            {initials || '?'}
+          </button>
+        </span>
       </header>
 
       {/* Content — primary screens render their own app-bar header (per wireframe) */}
       <main id="main-content" className="px-4 pb-28 pt-6 md:ml-[76px] md:px-8 md:pb-12 lg:ml-60">
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-6xl">
           {!PRIMARY_KEYS.includes(page) && PAGE_TITLES[page] && (
-            <h1 className="mb-6 text-2xl font-semibold tracking-tight text-charcoal-900">{PAGE_TITLES[page]}</h1>
+            <h1 className="mb-6 font-display text-4xl uppercase leading-none tracking-tight text-charcoal-900 md:text-5xl">{PAGE_TITLES[page]}</h1>
           )}
           {children}
         </div>
       </main>
 
       {/* Mobile bottom tabs — Today / Plan / Money / Journal / More */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-cream-300/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Primary">
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-raised/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden" aria-label="Primary">
         {PRIMARY_ITEMS.map((item) => {
           const active = item.key === 'more' ? isMoreActive : page === item.key;
           return (
@@ -147,8 +198,8 @@ export default function AppShell({
               key={item.key}
               onClick={() => onNavigate(item.key)}
               aria-current={active ? 'page' : undefined}
-              className={`flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium transition-colors ${
-                active ? 'text-sage-700' : 'text-charcoal-400'
+              className={`flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[11px] transition-colors ${
+                active ? 'bg-cream-200 font-bold text-charcoal-900' : 'font-medium text-charcoal-400'
               }`}
             >
               {item.icon}
@@ -158,14 +209,15 @@ export default function AppShell({
         })}
       </nav>
 
-      {/* Global quick-add FAB (the journal editor stays FAB-free, as in the wireframe) */}
+      {/* Global quick-add FAB — a square ⊕ block with a hard offset shadow.
+          The journal editor stays FAB-free, as in the wireframe. */}
       {showQuickAddFab && (
         <button
           onClick={() => setQuickAddOpen(true)}
           aria-label="Quick add"
-          className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-sage-600 text-white shadow-lift transition-transform hover:scale-105 active:scale-95 md:bottom-6 md:right-6"
+          className="fixed bottom-24 right-4 z-40 flex h-[52px] w-[52px] items-center justify-center border border-primary bg-primary text-primary-foreground shadow-[6px_6px_0_0_rgb(var(--offset-strong))] transition-transform hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 md:bottom-8 md:right-8"
         >
-          <Plus className="h-6 w-6" />
+          <Plus className="h-6 w-6" strokeWidth={1.75} />
         </button>
       )}
 

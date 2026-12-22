@@ -43,17 +43,19 @@ export default function ResetPasswordScreen({ onDone }: { onDone: () => void }) 
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-cream-100 p-4">
+    <div className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-sm animate-fade-up">
         <div className="mb-8 flex items-center justify-center">
-          <img src="/logo.png" alt="MyDay" className="h-14 w-auto" />
+          <p className="font-display text-4xl uppercase leading-none tracking-tight text-charcoal-900">
+            MyDay<span className="text-charcoal-400">.</span>
+          </p>
         </div>
 
         <div className="card p-6 sm:p-8">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-sage-100">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center border border-line bg-sage-100">
             <KeyRound className="h-6 w-6 text-sage-600" />
           </div>
-          <h1 className="text-center text-xl font-semibold text-charcoal-900">Set a new password</h1>
+          <h1 className="text-center text-xl uppercase text-charcoal-900">Set a new password</h1>
           <p className="mt-1.5 text-center text-sm text-charcoal-600">
             Choose a new password for your account. You&apos;ll be signed out everywhere and can sign in with it.
           </p>

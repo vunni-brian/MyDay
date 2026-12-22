@@ -27,10 +27,12 @@ const FEATURES = [
 
 export default function PreviewPage() {
   return (
-    <div className="min-h-screen bg-cream-100">
-      <header className="sticky top-0 z-10 border-b border-cream-300/70 bg-white/90 backdrop-blur">
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-10 border-b border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <img src="/logo.png" alt="MyDay" className="h-10 w-auto" />
+          <p className="font-display text-2xl uppercase leading-none tracking-tight text-charcoal-900">
+            MyDay<span className="text-charcoal-400">.</span>
+          </p>
           <nav className="flex items-center gap-2 text-sm font-medium" aria-label="Preview actions">
             <a href="https://github.com/vunni-brian/MyDay" target="_blank" rel="noreferrer" className="btn-secondary px-3 py-2 text-xs">
               <Github className="h-4 w-4" /> Source code
@@ -54,10 +56,10 @@ export default function PreviewPage() {
             This page is a public preview — no account needed. The full app lives at the link above.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-charcoal-500">
-            <span className="rounded-full border border-cream-300 bg-white px-3 py-1.5">React + Vite + TypeScript</span>
-            <span className="rounded-full border border-cream-300 bg-white px-3 py-1.5">Supabase (Postgres + Auth + RLS)</span>
-            <span className="rounded-full border border-cream-300 bg-white px-3 py-1.5">Responsive PWA · offline-capable</span>
-            <span className="rounded-full border border-cream-300 bg-white px-3 py-1.5">Google + email sign-in</span>
+            <span className="border border-line bg-raised px-3 py-1.5">React + Vite + TypeScript</span>
+            <span className="border border-line bg-raised px-3 py-1.5">Supabase (Postgres + Auth + RLS)</span>
+            <span className="border border-line bg-raised px-3 py-1.5">Responsive PWA · offline-capable</span>
+            <span className="border border-line bg-raised px-3 py-1.5">Google + email sign-in</span>
           </div>
         </section>
 

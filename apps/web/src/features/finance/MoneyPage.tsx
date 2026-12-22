@@ -181,7 +181,7 @@ export default function MoneyPage({
   return (
     <div className="animate-fade-up mx-auto w-full max-w-3xl lg:max-w-5xl">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold tracking-tight text-charcoal-900">Money</h1>
+        <h1 className="font-display text-3xl uppercase leading-none tracking-tight text-charcoal-900 md:text-4xl">Money</h1>
         <div className="flex items-center gap-1">
           <button onClick={() => setMonth((m) => shiftMonthKey(m, -1))} className="rounded-lg p-2 text-charcoal-400 hover:bg-white hover:text-charcoal-800" aria-label="Previous month">
             <ChevronLeft className="h-4 w-4" />

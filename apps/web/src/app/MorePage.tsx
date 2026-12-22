@@ -21,7 +21,7 @@ export default function MorePage({ onNavigate }: { onNavigate: (p: PageKey) => v
 
   return (
     <div className="animate-fade-up mx-auto w-full max-w-2xl">
-      <h1 className="mb-1 text-xl font-semibold tracking-tight text-charcoal-900">More</h1>
+      <h1 className="mb-2 font-display text-3xl uppercase leading-none tracking-tight text-charcoal-900 md:text-4xl">More</h1>
       <p className="mb-5 text-sm text-charcoal-400">{name}</p>
 
       <nav className="card overflow-hidden" aria-label="More sections">
