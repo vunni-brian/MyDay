@@ -7,7 +7,15 @@ import { Loader2, MessageCircle, Moon, ShieldAlert, Sun } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 import ExportData from '@/features/settings/ExportData';
 
+const TABS = [
+  ['profile', 'Profile'],
+  ['security', 'Security'],
+  ['whatsapp', 'WhatsApp'],
+  ['data', 'Data & privacy'],
+] as const;
+
 export default function SettingsPage() {
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>('profile');
   const { profile, settings, updateProfile, updateSettings } = useAuth();
   const [fullName, setFullName] = useState(profile?.full_name ?? '');
   const [currency, setCurrency] = useState(settings?.currency ?? 'UGX');
@@ -25,7 +33,25 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="animate-fade-up max-w-xl space-y-6">
+    <div className="animate-fade-up max-w-xl">
+      <nav aria-label="Settings sections" className="mb-5 flex gap-1 overflow-x-auto border-b border-cream-300">
+        {TABS.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            aria-current={tab === key ? 'page' : undefined}
+            className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium ${
+              tab === key ? 'border-charcoal-900 text-charcoal-900' : 'border-transparent text-charcoal-500 hover:text-charcoal-900'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      {/* Sections stay mounted so typed input and pending codes survive switching tabs. */}
+      <div className={tab === 'profile' ? 'space-y-5' : 'hidden'}>
       <section className="card p-5">
         <h3 className="text-sm font-semibold text-charcoal-900">Your profile</h3>
         <form onSubmit={submit} className="mt-4 space-y-4">
@@ -54,11 +80,17 @@ export default function SettingsPage() {
       </section>
 
       <AppearanceSection />
+      </div>
 
-      <SecuritySection />
+      <div className={tab === 'security' ? '' : 'hidden'}>
+        <SecuritySection />
+      </div>
 
-      <WhatsAppSection />
+      <div className={tab === 'whatsapp' ? '' : 'hidden'}>
+        <WhatsAppSection />
+      </div>
 
+      <div className={tab === 'data' ? 'space-y-5' : 'hidden'}>
       <section className="card p-5">
         <h3 className="text-sm font-semibold text-charcoal-900">Privacy</h3>
         <p className="mt-2 text-sm leading-relaxed text-charcoal-600">
@@ -69,6 +101,7 @@ export default function SettingsPage() {
       </section>
 
       <ExportData />
+      </div>
     </div>
   );
 }
