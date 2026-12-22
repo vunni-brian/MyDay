@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  BookOpen, CheckSquare, LayoutGrid, LogOut, Moon, Plus, Settings, Sun, Wallet,
+  BookOpen, CheckSquare, LayoutGrid, LogOut, Moon, PanelLeftClose, PanelLeftOpen, Plus, Settings, Sun, Wallet,
 } from 'lucide-react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import type { PageKey } from '@/app/router/navigation';
@@ -54,6 +54,46 @@ export default function AppShell({
   const { profile, user, signOut } = useAuth();
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const { dark, toggleTheme } = useTheme();
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('myday:sidebar') === 'collapsed';
+    } catch {
+      return false;
+    }
+  });
+  const [menu, setMenu] = useState<'side' | 'top' | null>(null);
+  const wide = !collapsed; // labels show from lg up unless collapsed
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('myday:sidebar', collapsed ? 'collapsed' : 'open');
+    } catch {
+      /* preference only */
+    }
+  }, [collapsed]);
+
+  useEffect(() => setMenu(null), [page]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenu(null);
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      const typing = target?.closest('input, textarea, select, [contenteditable="true"]');
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b' && !typing) {
+        e.preventDefault();
+        setCollapsed((c) => !c);
+      }
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (!(e.target instanceof HTMLElement) || !e.target.closest('[data-account-menu]')) setMenu(null);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onPointer);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onPointer);
+    };
+  }, []);
 
   // Pages (e.g. the Today drop-zone / ⊕ button) can open Quick-add by
   // dispatching this event instead of threading props through the shell.
@@ -80,29 +120,55 @@ export default function AppShell({
       key={item.key}
       onClick={() => onNavigate(item.key)}
       title={item.label}
+      aria-label={item.label}
       aria-current={active ? 'page' : undefined}
-      className={`flex w-full items-center justify-center gap-3 px-3 py-2 text-sm font-semibold transition-colors duration-150 lg:justify-start ${
+      className={`flex w-full items-center justify-center gap-3 px-3 py-2 text-sm font-semibold transition-colors duration-150 ${wide ? 'lg:justify-start' : ''} ${
         active
           ? 'bg-primary text-primary-foreground shadow-[4px_4px_0_0_rgb(var(--offset))]'
           : 'text-charcoal-600 hover:bg-cream-200 hover:text-charcoal-900'
       }`}
     >
       {item.icon}
-      <span className="hidden lg:inline">{item.label}</span>
+      <span className={wide ? 'hidden truncate lg:inline' : 'hidden'}>{item.label}</span>
     </button>
   );
 
-  const themeButton = (labelled: boolean) => (
-    <button
-      onClick={toggleTheme}
-      title={dark ? 'Switch to light theme' : 'Switch to dark theme'}
-      aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
-      aria-pressed={dark}
-      className="flex w-full items-center justify-center gap-3 px-3 py-2 text-sm font-semibold text-charcoal-600 transition-colors duration-150 hover:bg-cream-200 hover:text-charcoal-900 lg:justify-start"
-    >
-      {dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
-      {labelled && <span className="hidden lg:inline">{dark ? 'Light' : 'Dark'}</span>}
-    </button>
+  const menuItem =
+    'flex w-full items-center gap-3 px-3 py-2 text-left text-sm font-semibold text-charcoal-600 hover:bg-cream-200 hover:text-charcoal-900';
+
+  const accountMenu = (place: 'side' | 'top') =>
+    menu === place && (
+      <div
+        className={`absolute z-40 w-56 border border-line bg-raised p-1 shadow-[4px_4px_0_0_rgb(var(--offset))] ${
+          place === 'side' ? 'bottom-full left-0 mb-2' : 'right-0 top-full mt-2'
+        }`}
+      >
+        <div className="border-b border-line px-3 py-2">
+          <p className="truncate text-sm font-semibold text-charcoal-900">{name}</p>
+          {user?.email && user.email !== name && <p className="truncate text-xs text-charcoal-500">{user.email}</p>}
+        </div>
+        <button
+          className={menuItem}
+          onClick={() => {
+            setMenu(null);
+            onNavigate('settings');
+          }}
+        >
+          <Settings className="h-4 w-4" /> Settings
+        </button>
+        <button className={menuItem} onClick={toggleTheme} aria-pressed={dark}>
+          {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />} {dark ? 'Light theme' : 'Dark theme'}
+        </button>
+        <button className={menuItem} onClick={() => signOut()}>
+          <LogOut className="h-4 w-4" /> Sign out
+        </button>
+      </div>
+    );
+
+  const avatar = (
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-primary font-display text-xs text-primary-foreground">
+      {initials || '?'}
+    </span>
   );
 
   return (
@@ -116,12 +182,20 @@ export default function AppShell({
       {/* Sidebar: icon rail on tablets (md), full labels from lg up.
           Square blocks on the grid canvas; the active item is a black
           block with a hard offset shadow, like the Focus Time widget. */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[76px] flex-col border-r border-line bg-raised/90 px-2 py-4 backdrop-blur-md md:flex lg:w-52 lg:px-3">
-        <button onClick={() => onNavigate('today')} className="flex items-center justify-center px-2 lg:justify-start" aria-label="MyDay home">
-          <span className="lg:hidden">
+      <aside
+        className={`fixed inset-y-0 left-0 z-30 hidden w-[76px] flex-col border-r border-line bg-raised/90 px-2 py-4 backdrop-blur-md transition-[width] duration-200 motion-reduce:transition-none md:flex ${
+          wide ? 'lg:w-52 lg:px-3' : ''
+        }`}
+      >
+        <button
+          onClick={() => onNavigate('today')}
+          className={`flex items-center justify-center px-2 ${wide ? 'lg:justify-start' : ''}`}
+          aria-label="MyDay home"
+        >
+          <span className={wide ? 'lg:hidden' : ''}>
             <Wordmark compact />
           </span>
-          <span className="hidden lg:block">
+          <span className={wide ? 'hidden lg:block' : 'hidden'}>
             <Wordmark />
           </span>
         </button>
@@ -131,24 +205,36 @@ export default function AppShell({
         </nav>
 
         <div className="mt-5 min-h-0 flex-1 overflow-y-auto pr-1">
-          <p className="hidden px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-charcoal-400 lg:block">More</p>
+          <p className={`hidden px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.12em] text-charcoal-400 ${wide ? 'lg:block' : ''}`}>More</p>
           <nav className="flex flex-col gap-0.5" aria-label="More sections">
             {MORE_ITEMS.filter((i) => i.key !== 'settings').map((item) => navButton(item, page === item.key))}
           </nav>
         </div>
 
         <div className="border-t border-line pt-2">
-          {navButton({ key: 'settings', label: 'Settings', icon: <Settings className="h-[18px] w-[18px]" /> }, page === 'settings')}
-          {themeButton(true)}
-          <div className="flex items-center justify-center px-3 py-1.5 lg:justify-between">
-            <span className="hidden truncate text-sm font-medium text-charcoal-600 lg:block">{name}</span>
+          <button
+            onClick={() => setCollapsed((c) => !c)}
+            title={`${collapsed ? 'Expand' : 'Collapse'} sidebar (Ctrl/⌘ B)`}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={wide}
+            className={`hidden w-full items-center justify-center gap-3 px-3 py-2 text-sm font-semibold text-charcoal-500 hover:bg-cream-200 hover:text-charcoal-900 lg:flex ${
+              wide ? 'lg:justify-start' : ''
+            }`}
+          >
+            {collapsed ? <PanelLeftOpen className="h-[18px] w-[18px]" /> : <PanelLeftClose className="h-[18px] w-[18px]" />}
+            {wide && <span>Collapse</span>}
+          </button>
+          <div className="relative mt-1" data-account-menu>
+            {accountMenu('side')}
             <button
-              onClick={() => signOut()}
-              title="Sign out"
-              aria-label="Sign out"
-              className="p-1.5 text-charcoal-400 transition-colors hover:bg-cream-200 hover:text-charcoal-900"
+              onClick={() => setMenu((m) => (m === 'side' ? null : 'side'))}
+              aria-label="Account menu"
+              aria-haspopup="menu"
+              aria-expanded={menu === 'side'}
+              className={`flex w-full items-center justify-center gap-2.5 p-1.5 hover:bg-cream-200 ${wide ? 'lg:justify-start' : ''}`}
             >
-              <LogOut className="h-4 w-4" />
+              {avatar}
+              <span className={wide ? 'hidden truncate text-sm font-semibold text-charcoal-900 lg:block' : 'hidden'}>{name}</span>
             </button>
           </div>
         </div>
@@ -168,18 +254,28 @@ export default function AppShell({
           >
             {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
-          <button
-            onClick={() => onNavigate('settings')}
-            className="flex h-9 w-9 items-center justify-center bg-primary font-display text-xs text-primary-foreground"
-            aria-label="Open settings"
-          >
-            {initials || '?'}
-          </button>
+          <span className="relative" data-account-menu>
+            <button
+              className="flex"
+              onClick={() => setMenu((m) => (m === 'top' ? null : 'top'))}
+              aria-label="Account menu"
+              aria-haspopup="menu"
+              aria-expanded={menu === 'top'}
+            >
+              {avatar}
+            </button>
+            {accountMenu('top')}
+          </span>
         </span>
       </header>
 
       {/* Content — primary screens render their own app-bar header (per wireframe) */}
-      <main id="main-content" className="px-4 pb-28 pt-6 md:ml-[76px] md:px-8 md:pb-12 lg:ml-52">
+      <main
+        id="main-content"
+        className={`px-4 pb-28 pt-6 transition-[margin] duration-200 motion-reduce:transition-none md:ml-[76px] md:px-8 md:pb-12 ${
+          wide ? 'lg:ml-52' : ''
+        }`}
+      >
         <div className="mx-auto max-w-6xl">
           {!PRIMARY_KEYS.includes(page) && PAGE_TITLES[page] && (
             <h1 className="mb-6 font-display text-4xl uppercase leading-none tracking-tight text-charcoal-900 md:text-5xl">{PAGE_TITLES[page]}</h1>
