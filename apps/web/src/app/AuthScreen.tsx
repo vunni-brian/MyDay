@@ -147,7 +147,7 @@ export default function AuthScreen() {
             <p className="mt-1.5 text-sm text-charcoal-600">
               Enter the email on your account and we&apos;ll send you a link to choose a new password.
             </p>
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <form onSubmit={handleSubmit} className="mt-5 space-y-3">
               <div>
                 <label className="label" htmlFor="email">Email</label>
                 <input
@@ -192,7 +192,7 @@ export default function AuthScreen() {
           : 'Start organising your life, one day at a time.'}
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+      <form onSubmit={handleSubmit} className="mt-5 space-y-3">
         {mode === 'signup' && (
           <div>
             <label className="label" htmlFor="fullName">Your name</label>
@@ -286,13 +286,13 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-sm animate-fade-up">
-        <div className="mb-8 flex items-center justify-center">
-          <img src="/logo.png" alt="MyDay" className="h-14 w-auto" />
+        <div className="mb-5 flex items-center justify-center">
+          <img src="/logo.png" alt="MyDay" className="h-12 w-auto" />
         </div>
-        <div className="card p-6 sm:p-8">
+        <div className="card p-5 sm:p-6">
           {children}
         </div>
-        <div className="mt-6 grid grid-cols-3 gap-3 text-center">
+        <div className="mt-4 grid grid-cols-3 gap-2 text-center">
           <Feature icon={<CalendarCheck className="h-4 w-4" />} label="Plan your day" />
           <Feature icon={<Wallet className="h-4 w-4" />} label="Track money" />
           <Feature icon={<HeartPulse className="h-4 w-4" />} label="Grow habits" />
@@ -304,7 +304,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 function Feature({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
-    <div className="flex flex-col items-center gap-1.5 bg-white/60 border border-cream-200 py-3">
+    <div className="flex flex-col items-center gap-1.5 bg-cream-50 border border-cream-200 py-2.5">
       <span className="text-sage-600">{icon}</span>
       <span className="text-xs font-medium text-charcoal-600">{label}</span>
     </div>
