@@ -46,9 +46,7 @@ export default function ResetPasswordScreen({ onDone }: { onDone: () => void }) 
     <div className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-sm animate-fade-up">
         <div className="mb-8 flex items-center justify-center">
-          <p className="font-display text-4xl uppercase leading-none tracking-tight text-charcoal-900">
-            MyDay<span className="text-charcoal-400">.</span>
-          </p>
+          <img src="/logo.png" alt="MyDay" className="h-14 w-auto" />
         </div>
 
         <div className="card p-6 sm:p-8">

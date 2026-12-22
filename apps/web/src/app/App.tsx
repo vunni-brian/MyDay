@@ -105,9 +105,7 @@ function Splash() {
   return (
     <div className="flex min-h-screen items-center justify-center">
       <div className="flex flex-col items-center gap-4">
-        <p className="font-display text-4xl uppercase leading-none tracking-tight text-charcoal-900">
-          MyDay<span className="text-charcoal-400">.</span>
-        </p>
+        <img src="/logo.png" alt="MyDay" className="h-16 w-auto" />
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-sage-200 border-t-sage-600" />
         <p className="text-sm text-charcoal-400">Loading MyDay…</p>
       </div>

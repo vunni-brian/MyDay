@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-label="MyDay">
   <title>MyDay</title>
   <!-- sun rays -->
-  <g stroke="#111111" stroke-width="10" stroke-linecap="round">
+  <g stroke="#2DBE9E" stroke-width="10" stroke-linecap="round">
     <line x1="612" y1="104" x2="632" y2="124"/>
     <line x1="660" y1="58" x2="678" y2="84"/>
     <line x1="708" y1="44" x2="708" y2="74"/>
@@ -9,14 +9,14 @@
     <line x1="804" y1="104" x2="784" y2="124"/>
   </g>
   <!-- sun (bottom edge cut by the cloud dome) -->
-  <path d="M634 180 A74 74 0 0 1 782 180 Q730 226 680 202 Q652 190 634 180 Z" fill="#111111"/>
+  <path d="M634 180 A74 74 0 0 1 782 180 Q730 226 680 202 Q652 190 634 180 Z" fill="#2DBE9E"/>
   <!-- cloud outline -->
-  <g fill="none" stroke="#111111" stroke-width="9" stroke-linecap="round">
+  <g fill="none" stroke="#2DBE9E" stroke-width="9" stroke-linecap="round">
     <path d="M622 214 A92 58 0 0 1 796 214"/>
     <path d="M796 214 A30 30 0 1 1 764 256"/>
   </g>
   <!-- wordmark -->
   <text x="18" y="456" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="300" letter-spacing="-3">
-    <tspan font-weight="700" fill="#111111">my</tspan><tspan font-weight="400" fill="#111111">D</tspan><tspan font-weight="400" fill="#111111">ay</tspan>
+    <tspan font-weight="700" fill="#0E97B0">my</tspan><tspan font-weight="400" fill="#2E2C2A">D</tspan><tspan font-weight="400" fill="#2E2C2A">ay</tspan>
   </text>
 </svg>

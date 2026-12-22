@@ -31,11 +31,10 @@ const PAGE_TITLES: Partial<Record<PageKey, string>> = {
 };
 
 function Wordmark({ compact = false }: { compact?: boolean }) {
-  return (
-    <span className="font-display uppercase leading-none tracking-tight text-charcoal-900">
-      {compact ? 'M.' : 'MyDay'}
-      <span aria-hidden className="text-charcoal-400">.</span>
-    </span>
+  return compact ? (
+    <img src="/favicon.svg" alt="" className="h-9 w-9" />
+  ) : (
+    <img src="/logo.png" alt="MyDay" className="h-10 w-auto" />
   );
 }
 
@@ -118,7 +117,7 @@ export default function AppShell({
           Square blocks on the grid canvas; the active item is a black
           block with a hard offset shadow, like the Focus Time widget. */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[76px] flex-col border-r border-line bg-raised/90 px-2 py-6 backdrop-blur-md md:flex lg:w-60 lg:px-4">
-        <button onClick={() => onNavigate('today')} className="flex items-center justify-center px-2 text-2xl lg:justify-start" aria-label="MyDay home">
+        <button onClick={() => onNavigate('today')} className="flex items-center justify-center px-2 lg:justify-start" aria-label="MyDay home">
           <span className="lg:hidden">
             <Wordmark compact />
           </span>
@@ -157,7 +156,7 @@ export default function AppShell({
 
       {/* Mobile top bar */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-raised/90 px-4 py-3 backdrop-blur-md md:hidden">
-        <button onClick={() => onNavigate('today')} className="flex items-center text-[22px]" aria-label="MyDay home">
+        <button onClick={() => onNavigate('today')} className="flex items-center" aria-label="MyDay home">
           <Wordmark />
         </button>
         <span className="flex items-center gap-1">

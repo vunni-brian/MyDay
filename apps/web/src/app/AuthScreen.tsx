@@ -286,11 +286,8 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-sm animate-fade-up">
-        <div className="mb-8 text-center">
-          <p className="font-display text-5xl uppercase leading-none tracking-tight text-charcoal-900">
-            MyDay<span className="text-charcoal-400">.</span>
-          </p>
-          <p className="mt-3 text-[11px] font-light uppercase tracking-[0.35em] text-charcoal-400">Your day, organised</p>
+        <div className="mb-8 flex items-center justify-center">
+          <img src="/logo.png" alt="MyDay" className="h-14 w-auto" />
         </div>
         <div className="card p-6 sm:p-8">
           {children}

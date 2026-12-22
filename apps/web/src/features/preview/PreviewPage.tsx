@@ -30,9 +30,7 @@ export default function PreviewPage() {
     <div className="min-h-screen">
       <header className="sticky top-0 z-10 border-b border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <p className="font-display text-2xl uppercase leading-none tracking-tight text-charcoal-900">
-            MyDay<span className="text-charcoal-400">.</span>
-          </p>
+          <img src="/logo.png" alt="MyDay" className="h-10 w-auto" />
           <nav className="flex items-center gap-2 text-sm font-medium" aria-label="Preview actions">
             <a href="https://github.com/vunni-brian/MyDay" target="_blank" rel="noreferrer" className="btn-secondary px-3 py-2 text-xs">
               <Github className="h-4 w-4" /> Source code
